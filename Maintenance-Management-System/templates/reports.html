@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Maintenance Management System{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Maintenance Reports</h1>
+    <p class="text-gray-600">Analytics and insights for maintenance operations</p>
+</div>
+
+<!-- Report Filters -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form id="reportFilters" class="flex flex-wrap gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                <select id="dateRange" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 3 Months</option>
+                    <option value="365">Last Year</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
+            <div id="customDates" class="hidden flex gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+                    <input type="date" id="startDate" class="px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+                    <input type="date" id="endDate" class="px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
+                <select id="assetCategory" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Categories</option>
+                    <option value="HVAC">HVAC</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Plumbing">Plumbing</option>
+                    <option value="IT">IT Equipment</option>
+                    <option value="Safety">Safety</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="button" onclick="updateReports()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                    <i class="bi bi-bar-chart mr-2"></i>Update Reports
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                <i class="bi bi-clipboard-check text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Work Orders</p>
+                <p class="text-2xl font-bold text-gray-900" id="totalWorkOrders">{{ metrics.total_work_orders or 0 }}</p>
+                <p class="text-xs text-gray-500">{{ metrics.work_orders_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                <i class="bi bi-check-circle text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Completion Rate</p>
+                <p class="text-2xl font-bold text-gray-900" id="completionRate">{{ '%.1f'|format(metrics.completion_rate or 0) }}%</p>
+                <p class="text-xs text-gray-500">{{ metrics.completion_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                <i class="bi bi-clock text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Avg. Response Time</p>
+                <p class="text-2xl font-bold text-gray-900" id="avgResponseTime">{{ '%.1f'|format(metrics.avg_response_time or 0) }}h</p>
+                <p class="text-xs text-gray-500">{{ metrics.response_time_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-red-100 text-red-600 mr-4">
+                <i class="bi bi-exclamation-triangle text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Overdue Tasks</p>
+                <p class="text-2xl font-bold text-gray-900" id="overdueTasks">{{ metrics.overdue_tasks or 0 }}</p>
+                <p class="text-xs text-gray-500">{{ metrics.overdue_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Work Orders Trend -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Work Orders Trend</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="workOrdersTrendChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Asset Status Distribution -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Asset Status Distribution</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="assetStatusChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Priority Distribution -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Work Order Priority Distribution</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="priorityChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Technician Performance -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Technician Performance</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="technicianChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Reports Table -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-gray-900">Detailed Work Order Report</h2>
+        <div class="flex space-x-2">
+            <button onclick="exportReport('csv')" class="px-3 py-1 text-sm bg-gray-600 text-white rounded">
+                <i class="bi bi-file-earmark-spreadsheet mr-1"></i>Export CSV
+            </button>
+            <button onclick="exportReport('pdf')" class="px-3 py-1 text-sm bg-red-600 text-white rounded">
+                <i class="bi bi-file-earmark-pdf mr-1"></i>Export PDF
+            </button>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Work Order</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Asset</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Technician</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cost</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200" id="reportTableBody">
+                {% for order in detailed_report %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">#{{ order.id }} - {{ order.title }}</div>
+                        <div class="text-sm text-gray-500">{{ order.created_at.strftime('%m/%d/%Y') }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ order.asset.name if order.asset else 'N/A' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                            {% if order.priority == 'critical' %}bg-red-100 text-red-800
+                            {% elif order.priority == 'high' %}bg-orange-100 text-orange-800
+                            {% elif order.priority == 'medium' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ order.priority.title() }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                            {% if order.status == 'completed' %}bg-green-100 text-green-800
+                            {% elif order.status == 'in_progress' %}bg-blue-100 text-blue-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ order.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ order.assigned_technician.name if order.assigned_technician else 'Unassigned' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ order.duration_hours or 'N/A' }}h
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${{ '%.2f'|format(order.total_cost or 0) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                        No data available for the selected period
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Cost Analysis -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Cost Analysis</h2>
+    </div>
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600">${{ '%.2f'|format(cost_analysis.total_maintenance_cost or 0) }}</div>
+                <div class="text-sm text-gray-600">Total Maintenance Cost</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600">${{ '%.2f'|format(cost_analysis.avg_cost_per_order or 0) }}</div>
+                <div class="text-sm text-gray-600">Average Cost per Order</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-purple-600">${{ '%.2f'|format(cost_analysis.preventive_savings or 0) }}</div>
+                <div class="text-sm text-gray-600">Preventive Maintenance Savings</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+// Chart.js would be included here for actual implementation
+function updateReports() {
+    // Implementation for updating reports based on filters
+    console.log('Updating reports...');
+}
+
+function exportReport(format) {
+    // Implementation for exporting reports
+    const params = new URLSearchParams({
+        format: format,
+        dateRange: document.getElementById('dateRange').value,
+        assetCategory: document.getElementById('assetCategory').value
+    });
+    
+    window.open(`/maintenance/reports/export?${params.toString()}`, '_blank');
+}
+
+// Show/hide custom date inputs
+document.getElementById('dateRange').addEventListener('change', function() {
+    const customDates = document.getElementById('customDates');
+    if (this.value === 'custom') {
+        customDates.classList.remove('hidden');
+    } else {
+        customDates.classList.add('hidden');
+    }
+});
+{% endblock %}

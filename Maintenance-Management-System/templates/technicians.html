@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Technicians - Maintenance Management System{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Technicians</h1>
+        <p class="text-gray-600">Manage maintenance team and assignments</p>
+    </div>
+    <a href="/maintenance/technicians/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        <i class="bi bi-plus mr-2"></i>Add Technician
+    </a>
+</div>
+
+<!-- Search and Filters -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form method="GET" class="flex flex-wrap gap-4">
+            <div class="flex-1 min-w-64">
+                <input type="text" name="search" value="{{ request.args.get('search', '') }}" 
+                       placeholder="Search technicians..." 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <select name="skill" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Skills</option>
+                    <option value="HVAC" {{ 'selected' if request.args.get('skill') == 'HVAC' }}>HVAC</option>
+                    <option value="Electrical" {{ 'selected' if request.args.get('skill') == 'Electrical' }}>Electrical</option>
+                    <option value="Plumbing" {{ 'selected' if request.args.get('skill') == 'Plumbing' }}>Plumbing</option>
+                    <option value="General" {{ 'selected' if request.args.get('skill') == 'General' }}>General Maintenance</option>
+                    <option value="IT" {{ 'selected' if request.args.get('skill') == 'IT' }}>IT Support</option>
+                </select>
+            </div>
+            <div>
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Status</option>
+                    <option value="active" {{ 'selected' if request.args.get('status') == 'active' }}>Active</option>
+                    <option value="busy" {{ 'selected' if request.args.get('status') == 'busy' }}>Busy</option>
+                    <option value="unavailable" {{ 'selected' if request.args.get('status') == 'unavailable' }}>Unavailable</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                <i class="bi bi-search mr-2"></i>Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Technicians Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for technician in technicians %}
+    <div class="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                        <i class="bi bi-person-fill text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ technician.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ technician.employee_id }}</p>
+                    </div>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if technician.status == 'active' %}bg-green-100 text-green-800
+                    {% elif technician.status == 'busy' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ technician.status.title() }}
+                </span>
+            </div>
+
+            <div class="space-y-3 mb-4">
+                <div class="flex items-center text-sm">
+                    <i class="bi bi-envelope text-gray-400 mr-2"></i>
+                    <span class="text-gray-600">{{ technician.email }}</span>
+                </div>
+                <div class="flex items-center text-sm">
+                    <i class="bi bi-telephone text-gray-400 mr-2"></i>
+                    <span class="text-gray-600">{{ technician.phone }}</span>
+                </div>
+                <div class="flex items-center text-sm">
+                    <i class="bi bi-tools text-gray-400 mr-2"></i>
+                    <span class="text-gray-600">{{ technician.specialization }}</span>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="mb-4">
+                <h4 class="text-sm font-medium text-gray-700 mb-2">Skills</h4>
+                <div class="flex flex-wrap gap-1">
+                    {% for skill in technician.skills.split(',') if technician.skills %}
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        {{ skill.strip() }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Current Workload -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-600">Current Workload</span>
+                    <span class="text-gray-900">{{ technician.active_work_orders or 0 }}/{{ technician.max_capacity or 10 }}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    {% set workload_percentage = (technician.active_work_orders / technician.max_capacity * 100) if technician.max_capacity > 0 else 0 %}
+                    <div class="h-2 rounded-full {% if workload_percentage >= 90 %}bg-red-600{% elif workload_percentage >= 70 %}bg-yellow-600{% else %}bg-green-600{% endif %}" 
+                         style="width: {{ workload_percentage }}%"></div>
+                </div>
+            </div>
+
+            <!-- Performance Stats -->
+            <div class="grid grid-cols-2 gap-4 mb-4 text-center">
+                <div>
+                    <div class="text-lg font-semibold text-gray-900">{{ technician.completed_work_orders or 0 }}</div>
+                    <div class="text-xs text-gray-600">Completed</div>
+                </div>
+                <div>
+                    <div class="text-lg font-semibold text-gray-900">{{ '%.1f'|format(technician.avg_completion_time or 0) }}h</div>
+                    <div class="text-xs text-gray-600">Avg Time</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-between items-center">
+                <div class="text-xs text-gray-500">
+                    Last active: {{ technician.last_active.strftime('%m/%d/%Y') if technician.last_active else 'Never' }}
+                </div>
+                <div class="flex space-x-2">
+                    <a href="/maintenance/technicians/{{ technician.id }}" class="text-blue-600 hover:text-blue-800">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="/maintenance/technicians/{{ technician.id }}/edit" class="text-green-600 hover:text-green-800">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="/maintenance/work_orders/new?technician_id={{ technician.id }}" class="text-orange-600 hover:text-orange-800">
+                        <i class="bi bi-clipboard-plus"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-12">
+        <i class="bi bi-person-x text-4xl text-gray-400 mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No technicians found</h3>
+        <p class="text-gray-600 mb-4">Add your first technician to get started</p>
+        <a href="/maintenance/technicians/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+            <i class="bi bi-plus mr-2"></i>Add Technician
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Team Summary -->
+{% if technicians %}
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Team Summary</h2>
+    </div>
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600">{{ team_stats.active or 0 }}</div>
+                <div class="text-sm text-gray-600">Active Technicians</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-yellow-600">{{ team_stats.busy or 0 }}</div>
+                <div class="text-sm text-gray-600">Currently Busy</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600">{{ team_stats.total_work_orders or 0 }}</div>
+                <div class="text-sm text-gray-600">Active Work Orders</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-purple-600">{{ '%.1f'|format(team_stats.avg_workload or 0) }}%</div>
+                <div class="text-sm text-gray-600">Average Workload</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skills Distribution -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Skills Distribution</h2>
+    </div>
+    <div class="p-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {% for skill, count in skills_distribution.items() %}
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="text-lg font-semibold text-gray-900">{{ count }}</div>
+                <div class="text-sm text-gray-600">{{ skill }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

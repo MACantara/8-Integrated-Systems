@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">
+        <i class="bi bi-fire text-orange-600 mr-3"></i>Kitchen Dashboard
+    </h1>
+    
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Pending Orders -->
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded mr-2">Pending</span>
+                Orders to Start
+            </h2>
+            <div class="space-y-4">
+                {% for order in orders %}
+                {% if order.status == 'pending' %}
+                <div class="kitchen-order-card bg-white rounded-lg p-4 shadow-md">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-lg">Order #{{ order.id }}</h3>
+                        <span class="text-sm text-gray-500">Table {{ order.table_id }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-600 mb-2">Items:</p>
+                        {% for item in order.items %}
+                        <p class="text-sm">• {{ item.name }} x{{ item.quantity }}</p>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if order.special_instructions %}
+                    <div class="mb-3 p-2 bg-blue-50 rounded">
+                        <p class="text-sm text-blue-800"><strong>Special:</strong> {{ order.special_instructions }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">{{ order.order_time }}</span>
+                        <a href="{{ url_for('update_order_status', order_id=order.id, status='preparing') }}" 
+                           class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
+                            Start Cooking
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- In Progress Orders -->
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded mr-2">Preparing</span>
+                Currently Cooking
+            </h2>
+            <div class="space-y-4">
+                {% for order in orders %}
+                {% if order.status == 'preparing' %}
+                <div class="kitchen-order-card bg-white rounded-lg p-4 shadow-md border-l-4 border-blue-600">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-lg">Order #{{ order.id }}</h3>
+                        <span class="text-sm text-gray-500">Table {{ order.table_id }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-600 mb-2">Items:</p>
+                        {% for item in order.items %}
+                        <div class="flex items-center text-sm mb-1">
+                            <input type="checkbox" class="mr-2" id="item_{{ order.id }}_{{ loop.index }}">
+                            <label for="item_{{ order.id }}_{{ loop.index }}">{{ item.name }} x{{ item.quantity }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if order.special_instructions %}
+                    <div class="mb-3 p-2 bg-blue-50 rounded">
+                        <p class="text-sm text-blue-800"><strong>Special:</strong> {{ order.special_instructions }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">Started: {{ order.order_time }}</span>
+                        <a href="{{ url_for('update_order_status', order_id=order.id, status='ready') }}" 
+                           class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">
+                            Mark Ready
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Ready Orders -->
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <span class="bg-green-100 text-green-800 px-2 py-1 rounded mr-2">Ready</span>
+                Ready for Service
+            </h2>
+            <div class="space-y-4">
+                {% for order in orders %}
+                {% if order.status == 'ready' %}
+                <div class="kitchen-order-card bg-white rounded-lg p-4 shadow-md border-l-4 border-green-600">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-lg">Order #{{ order.id }}</h3>
+                        <span class="text-sm text-gray-500">Table {{ order.table_id }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-600 mb-2">Items:</p>
+                        {% for item in order.items %}
+                        <p class="text-sm">• {{ item.name }} x{{ item.quantity }}</p>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-green-600 font-medium">Ready for pickup!</span>
+                        <a href="{{ url_for('update_order_status', order_id=order.id, status='completed') }}" 
+                           class="bg-gray-600 text-white px-3 py-1 rounded text-sm hover:bg-gray-700">
+                            Mark Served
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Kitchen Summary -->
+    <div class="mt-8 bg-orange-50 rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Kitchen Summary</h2>
+        <div class="grid md:grid-cols-4 gap-4">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-yellow-600">
+                    {{ orders|selectattr('status', 'equalto', 'pending')|list|length }}
+                </div>
+                <div class="text-sm text-gray-600">Pending Orders</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600">
+                    {{ orders|selectattr('status', 'equalto', 'preparing')|list|length }}
+                </div>
+                <div class="text-sm text-gray-600">In Progress</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600">
+                    {{ orders|selectattr('status', 'equalto', 'ready')|list|length }}
+                </div>
+                <div class="text-sm text-gray-600">Ready</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-gray-600">
+                    {{ orders|selectattr('status', 'equalto', 'completed')|list|length }}
+                </div>
+                <div class="text-sm text-gray-600">Completed Today</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh every 30 seconds
+setTimeout(function() {
+    location.reload();
+}, 30000);
+
+// Sound notification for new orders (optional)
+function playNotification() {
+    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhCSh+0fPJdSEELIHO8diMOAcaZLXp63VUFgo9n+DyvmsjBSh+0fPJdCEELYPO8diMOQYaZLXp63VUFgo9n+DyvmsjBSh+0fPJdCEELYPO8diMOQYaZLXp63VUFgo9n+DyvmsjBSh+0fPJdCEELYPO8diMOQYaZLXp63VUFgo9n+DyvmsjBSh+0fPJdCEELYPO8diMOQYaZLXp63VUFgo9n+DyvmsjBSh+0fPJdCEELYPO8diMOQYaZLXp6v3');
+    audio.play().catch(e => console.log('Audio notification failed'));
+}
+</script>
+{% endblock %}

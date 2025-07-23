@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Customer Relationship Management{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">CRM Analytics</h1>
+    <p class="text-gray-600">Insights and metrics for customer relationship management</p>
+</div>
+
+<!-- Date Range Filter -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form id="analyticsFilters" class="flex flex-wrap gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                <select id="dateRange" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 3 Months</option>
+                    <option value="365">Last Year</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
+            <div id="customDates" class="hidden flex gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+                    <input type="date" id="startDate" class="px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+                    <input type="date" id="endDate" class="px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Team Member</label>
+                <select id="teamMember" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Team Members</option>
+                    {% for member in team_members %}
+                    <option value="{{ member.id }}">{{ member.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="button" onclick="updateAnalytics()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                    <i class="bi bi-bar-chart mr-2"></i>Update Analytics
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                <i class="bi bi-people text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Customers</p>
+                <p class="text-2xl font-bold text-gray-900">{{ metrics.total_customers or 0 }}</p>
+                <p class="text-xs text-gray-500">{{ metrics.customers_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                <i class="bi bi-person-plus text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">New Leads</p>
+                <p class="text-2xl font-bold text-gray-900">{{ metrics.new_leads or 0 }}</p>
+                <p class="text-xs text-gray-500">{{ metrics.leads_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                <i class="bi bi-trophy text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Conversion Rate</p>
+                <p class="text-2xl font-bold text-gray-900">{{ '%.1f'|format(metrics.conversion_rate or 0) }}%</p>
+                <p class="text-xs text-gray-500">{{ metrics.conversion_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                <i class="bi bi-currency-dollar text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Revenue Generated</p>
+                <p class="text-2xl font-bold text-gray-900">${{ '%.0f'|format(metrics.revenue or 0) }}</p>
+                <p class="text-xs text-gray-500">{{ metrics.revenue_change or '+0' }}% from last period</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Sales Funnel -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Sales Funnel</h2>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-blue-500 rounded mr-3"></div>
+                        <span class="text-sm font-medium text-gray-700">Leads</span>
+                    </div>
+                    <span class="text-sm text-gray-900">{{ funnel.leads or 0 }}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-500 h-2 rounded-full" style="width: 100%"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-yellow-500 rounded mr-3"></div>
+                        <span class="text-sm font-medium text-gray-700">Qualified</span>
+                    </div>
+                    <span class="text-sm text-gray-900">{{ funnel.qualified or 0 }}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    {% set qualified_percentage = (funnel.qualified / funnel.leads * 100) if funnel.leads > 0 else 0 %}
+                    <div class="bg-yellow-500 h-2 rounded-full" style="width: {{ qualified_percentage }}%"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-orange-500 rounded mr-3"></div>
+                        <span class="text-sm font-medium text-gray-700">Proposals</span>
+                    </div>
+                    <span class="text-sm text-gray-900">{{ funnel.proposals or 0 }}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    {% set proposals_percentage = (funnel.proposals / funnel.leads * 100) if funnel.leads > 0 else 0 %}
+                    <div class="bg-orange-500 h-2 rounded-full" style="width: {{ proposals_percentage }}%"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-green-500 rounded mr-3"></div>
+                        <span class="text-sm font-medium text-gray-700">Closed Won</span>
+                    </div>
+                    <span class="text-sm text-gray-900">{{ funnel.closed_won or 0 }}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    {% set won_percentage = (funnel.closed_won / funnel.leads * 100) if funnel.leads > 0 else 0 %}
+                    <div class="bg-green-500 h-2 rounded-full" style="width: {{ won_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Trend -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Revenue Trend</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="revenueTrendChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Lead Sources -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Lead Sources</h2>
+        </div>
+        <div class="p-6">
+            <canvas id="leadSourceChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Team Performance -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Team Performance</h2>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for member in team_performance %}
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xs font-medium text-blue-600">{{ member.name[:2].upper() }}</span>
+                        </div>
+                        <span class="text-sm font-medium text-gray-900">{{ member.name }}</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900">${{ '%.0f'|format(member.revenue or 0) }}</div>
+                        <div class="text-xs text-gray-500">{{ member.deals or 0 }} deals</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Segments -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Customer Segments</h2>
+    </div>
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center p-6 bg-green-50 rounded-lg">
+                <div class="text-2xl font-bold text-green-600">{{ segments.high_value or 0 }}</div>
+                <div class="text-sm text-gray-600">High Value Customers</div>
+                <div class="text-xs text-gray-500 mt-1">$10,000+ lifetime value</div>
+            </div>
+            <div class="text-center p-6 bg-yellow-50 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-600">{{ segments.medium_value or 0 }}</div>
+                <div class="text-sm text-gray-600">Medium Value Customers</div>
+                <div class="text-xs text-gray-500 mt-1">$1,000 - $9,999 lifetime value</div>
+            </div>
+            <div class="text-center p-6 bg-blue-50 rounded-lg">
+                <div class="text-2xl font-bold text-blue-600">{{ segments.low_value or 0 }}</div>
+                <div class="text-sm text-gray-600">New/Low Value Customers</div>
+                <div class="text-xs text-gray-500 mt-1">Under $1,000 lifetime value</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Timeline -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Recent Activity Timeline</h2>
+    </div>
+    <div class="p-6">
+        {% if activity_timeline %}
+            <div class="space-y-4">
+                {% for activity in activity_timeline %}
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="bi bi-activity text-blue-600 text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-900">{{ activity.description }}</p>
+                        <div class="flex items-center mt-1">
+                            <span class="text-xs text-gray-500">{{ activity.created_at.strftime('%m/%d/%Y %I:%M %p') }}</span>
+                            {% if activity.user %}
+                            <span class="text-xs text-gray-500 mx-2">•</span>
+                            <span class="text-xs text-gray-500">{{ activity.user.name }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No recent activity</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Export Reports</h2>
+    </div>
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button onclick="exportReport('customer_report')" class="flex items-center justify-center p-4 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="bi bi-people mr-2 text-blue-600"></i>
+                <span class="text-sm">Customer Report</span>
+            </button>
+            <button onclick="exportReport('sales_report')" class="flex items-center justify-center p-4 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="bi bi-graph-up mr-2 text-green-600"></i>
+                <span class="text-sm">Sales Report</span>
+            </button>
+            <button onclick="exportReport('activity_report')" class="flex items-center justify-center p-4 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="bi bi-clock-history mr-2 text-purple-600"></i>
+                <span class="text-sm">Activity Report</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+// Chart.js would be included here for actual implementation
+function updateAnalytics() {
+    // Implementation for updating analytics based on filters
+    console.log('Updating analytics...');
+}
+
+function exportReport(reportType) {
+    const params = new URLSearchParams({
+        type: reportType,
+        dateRange: document.getElementById('dateRange').value,
+        teamMember: document.getElementById('teamMember').value
+    });
+    
+    window.open(`/crm/analytics/export?${params.toString()}`, '_blank');
+}
+
+// Show/hide custom date inputs
+document.getElementById('dateRange').addEventListener('change', function() {
+    const customDates = document.getElementById('customDates');
+    if (this.value === 'custom') {
+        customDates.classList.remove('hidden');
+    } else {
+        customDates.classList.add('hidden');
+    }
+});
+
+// Initialize charts (placeholder for actual Chart.js implementation)
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue trend chart
+    const revenueTrendCtx = document.getElementById('revenueTrendChart');
+    if (revenueTrendCtx) {
+        // Chart.js implementation would go here
+    }
+    
+    // Lead source chart
+    const leadSourceCtx = document.getElementById('leadSourceChart');
+    if (leadSourceCtx) {
+        // Chart.js implementation would go here
+    }
+});
+{% endblock %}

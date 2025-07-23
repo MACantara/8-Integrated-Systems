@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Our Rooms - Grand Hotel{% endblock %}
+
+{% block content %}
+<section class="py-24 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Our Luxury Rooms</h1>
+            <p class="text-xl text-gray-600">Choose from our selection of beautifully appointed rooms and suites</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for room in rooms %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                <div class="h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                    <i class="bi bi-house-door text-6xl text-white"></i>
+                </div>
+                
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2">{{ room.type }}</h3>
+                    <p class="text-gray-600 mb-4">
+                        <i class="bi bi-people mr-1"></i>Up to {{ room.capacity }} guest{{ 's' if room.capacity > 1 else '' }}
+                    </p>
+                    
+                    <div class="mb-4">
+                        <h4 class="font-medium text-gray-800 mb-2">Amenities:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            {% for amenity in room.amenities %}
+                            <span class="bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded">{{ amenity }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="text-2xl font-bold text-blue-600">${{ room.price }}</span>
+                            <span class="text-gray-500">/night</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-12">
+            <p class="text-gray-600 mb-6">Ready to book? Search for available dates below.</p>
+            <a href="{{ url_for('index') }}" class="bg-blue-600 text-white px-8 py-3 rounded-md hover:bg-blue-700 transition-colors font-semibold">
+                <i class="bi bi-search mr-2"></i>Check Availability
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

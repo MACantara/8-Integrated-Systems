@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Leads - Customer Relationship Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Lead Management</h1>
+        <p class="text-gray-600">Track and nurture potential customers</p>
+    </div>
+    <a href="/crm/leads/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        <i class="bi bi-plus mr-2"></i>Add Lead
+    </a>
+</div>
+
+<!-- Filters and Search -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form method="GET" class="flex flex-wrap gap-4">
+            <div class="flex-1 min-w-64">
+                <input type="text" name="search" value="{{ request.args.get('search', '') }}" 
+                       placeholder="Search leads..." 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Status</option>
+                    <option value="new" {{ 'selected' if request.args.get('status') == 'new' }}>New</option>
+                    <option value="contacted" {{ 'selected' if request.args.get('status') == 'contacted' }}>Contacted</option>
+                    <option value="qualified" {{ 'selected' if request.args.get('status') == 'qualified' }}>Qualified</option>
+                    <option value="proposal" {{ 'selected' if request.args.get('status') == 'proposal' }}>Proposal Sent</option>
+                    <option value="negotiation" {{ 'selected' if request.args.get('status') == 'negotiation' }}>Negotiation</option>
+                    <option value="closed_won" {{ 'selected' if request.args.get('status') == 'closed_won' }}>Closed Won</option>
+                    <option value="closed_lost" {{ 'selected' if request.args.get('status') == 'closed_lost' }}>Closed Lost</option>
+                </select>
+            </div>
+            <div>
+                <select name="source" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Sources</option>
+                    <option value="website" {{ 'selected' if request.args.get('source') == 'website' }}>Website</option>
+                    <option value="referral" {{ 'selected' if request.args.get('source') == 'referral' }}>Referral</option>
+                    <option value="social_media" {{ 'selected' if request.args.get('source') == 'social_media' }}>Social Media</option>
+                    <option value="advertisement" {{ 'selected' if request.args.get('source') == 'advertisement' }}>Advertisement</option>
+                    <option value="cold_call" {{ 'selected' if request.args.get('source') == 'cold_call' }}>Cold Call</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                <i class="bi bi-search mr-2"></i>Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Lead Pipeline -->
+<div class="mb-8">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Sales Pipeline</h2>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600">{{ pipeline.new or 0 }}</div>
+                <div class="text-sm text-gray-600">New</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-yellow-600">{{ pipeline.contacted or 0 }}</div>
+                <div class="text-sm text-gray-600">Contacted</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-orange-600">{{ pipeline.qualified or 0 }}</div>
+                <div class="text-sm text-gray-600">Qualified</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-purple-600">{{ pipeline.proposal or 0 }}</div>
+                <div class="text-sm text-gray-600">Proposal</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-indigo-600">{{ pipeline.negotiation or 0 }}</div>
+                <div class="text-sm text-gray-600">Negotiation</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600">{{ pipeline.closed_won or 0 }}</div>
+                <div class="text-sm text-gray-600">Won</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-red-600">{{ pipeline.closed_lost or 0 }}</div>
+                <div class="text-sm text-gray-600">Lost</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leads List -->
+<div class="bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Leads ({{ leads|length }})</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lead</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Company</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Contact</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for lead in leads %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="bi bi-person-fill text-blue-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">{{ lead.first_name }} {{ lead.last_name }}</div>
+                                <div class="text-sm text-gray-500">{{ lead.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ lead.company or 'N/A' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                            {% if lead.status == 'new' %}bg-blue-100 text-blue-800
+                            {% elif lead.status == 'contacted' %}bg-yellow-100 text-yellow-800
+                            {% elif lead.status == 'qualified' %}bg-orange-100 text-orange-800
+                            {% elif lead.status == 'proposal' %}bg-purple-100 text-purple-800
+                            {% elif lead.status == 'negotiation' %}bg-indigo-100 text-indigo-800
+                            {% elif lead.status == 'closed_won' %}bg-green-100 text-green-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ lead.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ lead.source.replace('_', ' ').title() }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${{ '%.2f'|format(lead.estimated_value or 0) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ lead.assigned_to.name if lead.assigned_to else 'Unassigned' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ lead.last_contact.strftime('%m/%d/%Y') if lead.last_contact else 'Never' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="/crm/leads/{{ lead.id }}" class="text-blue-600 hover:text-blue-900">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="/crm/leads/{{ lead.id }}/edit" class="text-green-600 hover:text-green-900">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button onclick="contactLead({{ lead.id }})" class="text-purple-600 hover:text-purple-900">
+                                <i class="bi bi-telephone"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="px-6 py-12 text-center">
+                        <i class="bi bi-person-plus text-4xl text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No leads found</h3>
+                        <p class="text-gray-600 mb-4">Start by adding your first lead</p>
+                        <a href="/crm/leads/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                            <i class="bi bi-plus mr-2"></i>Add Lead
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Recent Activities</h2>
+    </div>
+    <div class="p-6">
+        {% if recent_activities %}
+            <div class="space-y-4">
+                {% for activity in recent_activities %}
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="bi bi-activity text-blue-600 text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-900">{{ activity.description }}</p>
+                        <p class="text-xs text-gray-500">{{ activity.created_at.strftime('%m/%d/%Y %I:%M %p') }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No recent activities</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+function contactLead(leadId) {
+    // Implementation for contacting a lead
+    window.location.href = `/crm/leads/${leadId}/contact`;
+}
+{% endblock %}

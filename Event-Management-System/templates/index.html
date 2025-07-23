@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-calendar-event text-teal-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Event Management System</h1>
+        <p class="text-xl text-gray-600 mb-8">Plan, organize, and execute memorable events</p>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-calendar-event text-teal-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Total Events</h3>
+        <p class="text-3xl font-bold text-teal-600 mb-2">{{ total_events }}</p>
+        <p class="text-gray-600">All time</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-calendar-check text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Upcoming Events</h3>
+        <p class="text-3xl font-bold text-green-600 mb-2">{{ upcoming_events }}</p>
+        <p class="text-gray-600">Next 30 days</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-building text-blue-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Active Venues</h3>
+        <p class="text-3xl font-bold text-blue-600 mb-2">{{ active_venues }}</p>
+        <p class="text-gray-600">Available locations</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-currency-dollar text-purple-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Revenue</h3>
+        <p class="text-3xl font-bold text-purple-600 mb-2">${{ total_revenue }}</p>
+        <p class="text-gray-600">This month</p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-8">
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+        <div class="space-y-4">
+            <a href="{{ url_for('events_page') }}" class="block w-full bg-teal-600 text-white p-4 rounded-lg hover:bg-teal-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-calendar-plus text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Create New Event</h3>
+                        <p class="text-sm opacity-90">Plan a new event</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('venues_page') }}" class="block w-full bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-building-add text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Add Venue</h3>
+                        <p class="text-sm opacity-90">Register new venue</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('bookings_page') }}" class="block w-full bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-calendar-check text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Manage Bookings</h3>
+                        <p class="text-sm opacity-90">View and edit bookings</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('reports_page') }}" class="block w-full bg-purple-600 text-white p-4 rounded-lg hover:bg-purple-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-graph-up text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">View Reports</h3>
+                        <p class="text-sm opacity-90">Event analytics</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Upcoming Events</h2>
+        <div class="space-y-4">
+            {% for event in upcoming_events_list %}
+            <div class="border-l-4 border-teal-400 bg-teal-50 p-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="font-semibold text-teal-800">{{ event.name }}</h4>
+                        <p class="text-sm text-teal-600">{{ event.venue_name }}</p>
+                        <p class="text-xs text-teal-500">{{ event.date }} at {{ event.time }}</p>
+                        <p class="text-xs text-gray-600">{{ event.attendees }} attendees</p>
+                    </div>
+                    <span class="px-2 py-1 bg-teal-200 text-teal-800 text-xs rounded-full">
+                        {{ event.status }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if upcoming_events_list %}
+        <div class="mt-6">
+            <a href="{{ url_for('events_page') }}" class="text-teal-600 hover:text-teal-700 text-sm font-medium">
+                View all events →
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Event Calendar -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Event Calendar</h2>
+        <div class="text-center mb-4">
+            <div class="flex justify-between items-center">
+                <button onclick="previousMonth()" class="p-2 hover:bg-gray-100 rounded">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <h3 class="text-lg font-semibold">{{ current_month_year }}</h3>
+                <button onclick="nextMonth()" class="p-2 hover:bg-gray-100 rounded">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+            <div class="font-semibold text-gray-600 p-2">Sun</div>
+            <div class="font-semibold text-gray-600 p-2">Mon</div>
+            <div class="font-semibold text-gray-600 p-2">Tue</div>
+            <div class="font-semibold text-gray-600 p-2">Wed</div>
+            <div class="font-semibold text-gray-600 p-2">Thu</div>
+            <div class="font-semibold text-gray-600 p-2">Fri</div>
+            <div class="font-semibold text-gray-600 p-2">Sat</div>
+            
+            <!-- Calendar days will be generated by JavaScript -->
+            <div id="calendarDays"></div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('calendar_page') }}" class="text-teal-600 hover:text-teal-700 text-sm font-medium">
+                View full calendar →
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="mt-8 grid lg:grid-cols-2 gap-8">
+    <!-- Venue Utilization -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Venue Utilization</h2>
+        <div class="space-y-4">
+            {% for venue in venue_utilization %}
+            <div class="flex justify-between items-center">
+                <span class="text-gray-700">{{ venue.name }}</span>
+                <div class="flex items-center space-x-3">
+                    <div class="w-32 bg-gray-200 rounded-full h-2">
+                        <div class="bg-teal-500 h-2 rounded-full" style="width: {{ venue.utilization_percentage }}%"></div>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-600 w-12">{{ venue.utilization_percentage }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Event Types -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Event Types</h2>
+        <div class="space-y-4">
+            {% for event_type in event_types_breakdown %}
+            <div class="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50">
+                <div class="flex items-center">
+                    <div class="w-4 h-4 rounded-full mr-3" style="background-color: {{ event_type.color }}"></div>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">{{ event_type.name }}</h4>
+                        <p class="text-sm text-gray-600">{{ event_type.count }} events</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-green-600">${{ event_type.revenue }}</p>
+                    <p class="text-xs text-gray-500">Revenue</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Performance Metrics</h2>
+    <div class="grid md:grid-cols-4 gap-6">
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Booking Rate</h3>
+            <p class="text-3xl font-bold text-green-600">{{ booking_rate }}%</p>
+            <p class="text-sm text-gray-600">Inquiries to bookings</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Avg Event Size</h3>
+            <p class="text-3xl font-bold text-blue-600">{{ avg_event_size }}</p>
+            <p class="text-sm text-gray-600">Attendees per event</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Client Satisfaction</h3>
+            <p class="text-3xl font-bold text-purple-600">{{ client_satisfaction }}/5</p>
+            <p class="text-sm text-gray-600">Average rating</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Repeat Clients</h3>
+            <p class="text-3xl font-bold text-orange-600">{{ repeat_clients }}%</p>
+            <p class="text-sm text-gray-600">Return customers</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function previousMonth() {
+    // Implement month navigation
+    console.log('Previous month');
+}
+
+function nextMonth() {
+    // Implement month navigation
+    console.log('Next month');
+}
+
+// Initialize calendar
+function initializeCalendar() {
+    const calendarDays = document.getElementById('calendarDays');
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    
+    // Simple calendar implementation - would be expanded with actual calendar logic
+    for (let day = 1; day <= 31; day++) {
+        const dayElement = document.createElement('div');
+        dayElement.className = 'p-2 hover:bg-gray-100 cursor-pointer';
+        dayElement.textContent = day;
+        
+        // Add event indicators (sample)
+        if (day % 7 === 0) {
+            dayElement.classList.add('bg-teal-100', 'text-teal-800');
+            dayElement.title = 'Event scheduled';
+        }
+        
+        calendarDays.appendChild(dayElement);
+    }
+}
+
+// Update dashboard data every 10 minutes
+setInterval(function() {
+    fetch('/api/dashboard/refresh')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+}, 600000); // 10 minutes
+
+// Initialize calendar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCalendar();
+});
+</script>
+{% endblock %}

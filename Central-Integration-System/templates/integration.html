@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-share text-indigo-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Integration Management</h1>
+        <p class="text-xl text-gray-600 mb-8">Monitor and manage cross-system integrations</p>
+    </div>
+</div>
+
+<!-- Integration Status Overview -->
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-arrow-repeat text-blue-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Active Integrations</h3>
+        <p class="text-3xl font-bold text-blue-600 mb-2">28</p>
+        <p class="text-gray-600">Currently running</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-check-circle text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Successful Syncs</h3>
+        <p class="text-3xl font-bold text-green-600 mb-2">1,234</p>
+        <p class="text-gray-600">Today</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-exclamation-triangle text-red-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Failed Syncs</h3>
+        <p class="text-3xl font-bold text-red-600 mb-2">5</p>
+        <p class="text-gray-600">Requires attention</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-clock text-purple-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Avg Sync Time</h3>
+        <p class="text-3xl font-bold text-purple-600 mb-2">2.3s</p>
+        <p class="text-gray-600">Response time</p>
+    </div>
+</div>
+
+<!-- Integration Map -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">System Integration Map</h2>
+    <div class="grid grid-cols-3 gap-8 mb-6">
+        <!-- Hotel System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-building text-blue-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Hotel</h3>
+            <p class="text-sm text-gray-600">Reservations & Rooms</p>
+        </div>
+        
+        <!-- Restaurant System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-cup-straw text-green-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Restaurant</h3>
+            <p class="text-sm text-gray-600">Dining & Kitchen</p>
+        </div>
+        
+        <!-- Employee System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-people text-purple-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Employee</h3>
+            <p class="text-sm text-gray-600">HR & Payroll</p>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-3 gap-8">
+        <!-- Inventory System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-boxes text-orange-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Inventory</h3>
+            <p class="text-sm text-gray-600">Stock & Procurement</p>
+        </div>
+        
+        <!-- Central Hub -->
+        <div class="text-center">
+            <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-300">
+                <i class="bi bi-diagram-3 text-indigo-600 text-3xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Central Hub</h3>
+            <p class="text-sm text-gray-600">Integration Engine</p>
+        </div>
+        
+        <!-- CRM System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-heart text-pink-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">CRM</h3>
+            <p class="text-sm text-gray-600">Customer Relations</p>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-3 gap-8 mt-6">
+        <!-- Event System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-calendar-event text-teal-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Events</h3>
+            <p class="text-sm text-gray-600">Planning & Venues</p>
+        </div>
+        
+        <!-- Financial System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-currency-dollar text-yellow-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Financial</h3>
+            <p class="text-sm text-gray-600">Accounting & Reports</p>
+        </div>
+        
+        <!-- Maintenance System -->
+        <div class="text-center">
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="bi bi-wrench text-red-600 text-2xl"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800">Maintenance</h3>
+            <p class="text-sm text-gray-600">Facility Management</p>
+        </div>
+    </div>
+    
+    <!-- Integration Lines (Visual connections) -->
+    <div class="mt-8 text-center">
+        <p class="text-sm text-gray-600">All systems are interconnected through the Central Integration Hub</p>
+        <div class="mt-4 flex justify-center space-x-4">
+            <div class="flex items-center">
+                <div class="w-4 h-1 bg-green-500 rounded"></div>
+                <span class="ml-2 text-sm text-gray-600">Active Connection</span>
+            </div>
+            <div class="flex items-center">
+                <div class="w-4 h-1 bg-red-500 rounded"></div>
+                <span class="ml-2 text-sm text-gray-600">Connection Issue</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Integration Logs -->
+<div class="grid lg:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold text-gray-800">Live Integration Logs</h2>
+            <button onclick="toggleAutoRefresh()" id="autoRefreshBtn" 
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors">
+                <i class="bi bi-play-fill mr-1"></i>Auto Refresh
+            </button>
+        </div>
+        
+        <div id="integrationLogs" class="space-y-3 max-h-96 overflow-y-auto">
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-check-circle text-green-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Hotel → CRM: Customer data synchronized</p>
+                    <p class="text-xs text-gray-500">Just now • 234ms response time</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-arrow-repeat text-blue-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Restaurant → Inventory: Stock levels updated</p>
+                    <p class="text-xs text-gray-500">2 minutes ago • 156ms response time</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-exclamation-triangle text-yellow-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Financial → Employee: Payroll sync timeout</p>
+                    <p class="text-xs text-gray-500">5 minutes ago • Retry scheduled</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-check-circle text-green-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Event → Hotel: Room availability updated</p>
+                    <p class="text-xs text-gray-500">7 minutes ago • 189ms response time</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Integration Configuration</h2>
+        
+        <div class="space-y-4">
+            <div class="p-4 border rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-semibold text-gray-800">Data Sync Frequency</h4>
+                    <button onclick="editSyncFrequency()" class="text-indigo-600 hover:text-indigo-700">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </div>
+                <select class="w-full border border-gray-300 rounded-md px-3 py-2">
+                    <option value="realtime">Real-time</option>
+                    <option value="1min" selected>Every 1 minute</option>
+                    <option value="5min">Every 5 minutes</option>
+                    <option value="15min">Every 15 minutes</option>
+                </select>
+            </div>
+            
+            <div class="p-4 border rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-semibold text-gray-800">Error Handling</h4>
+                    <button onclick="editErrorHandling()" class="text-indigo-600 hover:text-indigo-700">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="autoRetry" checked class="mr-2">
+                        <label for="autoRetry" class="text-sm text-gray-700">Auto-retry failed syncs</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="emailAlerts" checked class="mr-2">
+                        <label for="emailAlerts" class="text-sm text-gray-700">Email alerts for failures</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-semibold text-gray-800">Priority Systems</h4>
+                    <button onclick="editPriorities()" class="text-indigo-600 hover:text-indigo-700">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">Hotel System</span>
+                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">High</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">Financial System</span>
+                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">High</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">Restaurant System</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Medium</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6">
+            <button onclick="saveConfiguration()" 
+                    class="w-full bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition-colors">
+                Save Configuration
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Integration Performance Metrics -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Performance Metrics</h2>
+    
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="text-center p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Throughput</h4>
+            <p class="text-2xl font-bold text-blue-600">156</p>
+            <p class="text-sm text-gray-600">Operations/minute</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Latency</h4>
+            <p class="text-2xl font-bold text-green-600">234ms</p>
+            <p class="text-sm text-gray-600">Average response</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Error Rate</h4>
+            <p class="text-2xl font-bold text-red-600">0.3%</p>
+            <p class="text-sm text-gray-600">Failed operations</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Uptime</h4>
+            <p class="text-2xl font-bold text-purple-600">99.8%</p>
+            <p class="text-sm text-gray-600">System availability</p>
+        </div>
+    </div>
+</div>
+
+<!-- Manual Sync Controls -->
+<div class="bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Manual Sync Operations</h2>
+    
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Full System Sync</h4>
+            <p class="text-sm text-gray-600 mb-4">Synchronize all data across all systems</p>
+            <button onclick="performFullSync()" 
+                    class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors">
+                <i class="bi bi-arrow-repeat mr-2"></i>Start Full Sync
+            </button>
+        </div>
+        
+        <div class="p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Customer Data Sync</h4>
+            <p class="text-sm text-gray-600 mb-4">Sync customer information between Hotel and CRM</p>
+            <button onclick="performCustomerSync()" 
+                    class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700 transition-colors">
+                <i class="bi bi-people mr-2"></i>Sync Customers
+            </button>
+        </div>
+        
+        <div class="p-4 border rounded-lg">
+            <h4 class="font-semibold text-gray-800 mb-2">Inventory Update</h4>
+            <p class="text-sm text-gray-600 mb-4">Update inventory levels across all systems</p>
+            <button onclick="performInventorySync()" 
+                    class="w-full bg-orange-600 text-white py-2 rounded-md hover:bg-orange-700 transition-colors">
+                <i class="bi bi-boxes mr-2"></i>Update Inventory
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let autoRefreshInterval;
+let isAutoRefreshActive = false;
+
+function toggleAutoRefresh() {
+    const btn = document.getElementById('autoRefreshBtn');
+    
+    if (isAutoRefreshActive) {
+        clearInterval(autoRefreshInterval);
+        btn.innerHTML = '<i class="bi bi-play-fill mr-1"></i>Auto Refresh';
+        btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        isAutoRefreshActive = false;
+    } else {
+        autoRefreshInterval = setInterval(refreshIntegrationLogs, 5000);
+        btn.innerHTML = '<i class="bi bi-pause-fill mr-1"></i>Stop Refresh';
+        btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+        btn.classList.add('bg-red-600', 'hover:bg-red-700');
+        isAutoRefreshActive = true;
+    }
+}
+
+function refreshIntegrationLogs() {
+    fetch('/api/integration/logs')
+        .then(response => response.json())
+        .then(data => {
+            const logsContainer = document.getElementById('integrationLogs');
+            // Update logs with new data
+            // Implementation would add new log entries to the top
+        })
+        .catch(error => {
+            console.error('Error refreshing logs:', error);
+        });
+}
+
+function performFullSync() {
+    showNotification('Starting full system synchronization...', 'info');
+    
+    fetch('/api/integration/full_sync', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Full synchronization completed successfully', 'success');
+            } else {
+                showNotification('Synchronization failed: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification('Error starting synchronization', 'error');
+        });
+}
+
+function performCustomerSync() {
+    showNotification('Synchronizing customer data...', 'info');
+    
+    fetch('/api/integration/customer_sync', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Customer data synchronized successfully', 'success');
+            } else {
+                showNotification('Customer sync failed: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification('Error synchronizing customer data', 'error');
+        });
+}
+
+function performInventorySync() {
+    showNotification('Updating inventory levels...', 'info');
+    
+    fetch('/api/integration/inventory_sync', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Inventory levels updated successfully', 'success');
+            } else {
+                showNotification('Inventory sync failed: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification('Error updating inventory levels', 'error');
+        });
+}
+
+function saveConfiguration() {
+    const config = {
+        sync_frequency: document.querySelector('select').value,
+        auto_retry: document.getElementById('autoRetry').checked,
+        email_alerts: document.getElementById('emailAlerts').checked
+    };
+    
+    fetch('/api/integration/config', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(config)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Configuration saved successfully', 'success');
+        } else {
+            showNotification('Error saving configuration', 'error');
+        }
+    })
+    .catch(error => {
+        showNotification('Error saving configuration', 'error');
+    });
+}
+</script>
+{% endblock %}

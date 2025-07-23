@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Grand Hotel Reservation System{% endblock %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23e6f3ff" width="1200" height="600"/><rect fill="%23b3d9ff" x="0" y="300" width="1200" height="300"/><circle fill="%23ffffff" cx="200" cy="150" r="50"/><circle fill="%23ffffff" cx="1000" cy="450" r="80"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{{ url_for('index') }}" class="flex items-center space-x-2">
+                        <i class="bi bi-building text-2xl text-blue-600"></i>
+                        <span class="text-xl font-bold text-gray-800">Grand Hotel</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="{{ url_for('index') }}" class="text-gray-700 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="{{ url_for('rooms_page') }}" class="text-gray-700 hover:text-blue-600 transition-colors">Rooms</a>
+                    <a href="{{ url_for('my_bookings') }}" class="text-gray-700 hover:text-blue-600 transition-colors">My Bookings</a>
+                    <a href="{{ url_for('contact') }}" class="text-gray-700 hover:text-blue-600 transition-colors">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed top-16 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                    <div class="alert {% if category == 'error' %}bg-red-100 border-red-400 text-red-700{% else %}bg-green-100 border-green-400 text-green-700{% endif %} px-4 py-3 rounded border max-w-md">
+                        <span class="block sm:inline">{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="float-right ml-2 text-lg font-bold">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Grand Hotel</h3>
+                    <p class="text-gray-300">Experience luxury and comfort at our premium hotel with world-class amenities and exceptional service.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Info</h3>
+                    <div class="space-y-2 text-gray-300">
+                        <p><i class="bi bi-geo-alt mr-2"></i>123 Hotel Street, City, Country</p>
+                        <p><i class="bi bi-telephone mr-2"></i>+1 (555) 123-4567</p>
+                        <p><i class="bi bi-envelope mr-2"></i>info@grandhotel.com</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="bi bi-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="bi bi-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="bi bi-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="bi bi-linkedin text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2025 Grand Hotel. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

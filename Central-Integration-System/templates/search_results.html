@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-search text-indigo-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Cross-System Search Results</h1>
+        <p class="text-xl text-gray-600 mb-8">Search results for: <strong>"{{ query }}"</strong></p>
+    </div>
+</div>
+
+<!-- Search Filters -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Refine Your Search</h2>
+    <form method="GET" action="{{ url_for('cross_system_search') }}">
+        <div class="grid md:grid-cols-4 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Search Query</label>
+                <input type="text" name="query" value="{{ query }}" 
+                       class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">System</label>
+                <select name="system" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Systems</option>
+                    <option value="hotel" {% if selected_system == 'hotel' %}selected{% endif %}>Hotel</option>
+                    <option value="restaurant" {% if selected_system == 'restaurant' %}selected{% endif %}>Restaurant</option>
+                    <option value="employee" {% if selected_system == 'employee' %}selected{% endif %}>Employee</option>
+                    <option value="inventory" {% if selected_system == 'inventory' %}selected{% endif %}>Inventory</option>
+                    <option value="crm" {% if selected_system == 'crm' %}selected{% endif %}>CRM</option>
+                    <option value="event" {% if selected_system == 'event' %}selected{% endif %}>Event</option>
+                    <option value="financial" {% if selected_system == 'financial' %}selected{% endif %}>Financial</option>
+                    <option value="maintenance" {% if selected_system == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                <select name="date_range" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Any Time</option>
+                    <option value="today" {% if selected_date_range == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if selected_date_range == 'week' %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if selected_date_range == 'month' %}selected{% endif %}>This Month</option>
+                    <option value="year" {% if selected_date_range == 'year' %}selected{% endif %}>This Year</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition-colors">
+                    <i class="bi bi-search mr-2"></i>Search
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Search Results Summary -->
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="bi bi-file-text text-blue-600 text-3xl mb-2"></i>
+        <h3 class="text-lg font-semibold text-gray-800">Total Results</h3>
+        <p class="text-2xl font-bold text-blue-600 mt-1">{{ total_results }}</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="bi bi-servers text-green-600 text-3xl mb-2"></i>
+        <h3 class="text-lg font-semibold text-gray-800">Systems Searched</h3>
+        <p class="text-2xl font-bold text-green-600 mt-1">{{ systems_searched }}</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="bi bi-clock text-purple-600 text-3xl mb-2"></i>
+        <h3 class="text-lg font-semibold text-gray-800">Search Time</h3>
+        <p class="text-2xl font-bold text-purple-600 mt-1">{{ search_time }}ms</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="bi bi-bookmark text-orange-600 text-3xl mb-2"></i>
+        <h3 class="text-lg font-semibold text-gray-800">Relevant Results</h3>
+        <p class="text-2xl font-bold text-orange-600 mt-1">{{ relevant_results }}</p>
+    </div>
+</div>
+
+<!-- Results by System -->
+{% if results %}
+<div class="space-y-8">
+    {% for system_name, system_results in results.items() %}
+    {% if system_results %}
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-{{ system_colors[system_name] }}-100 rounded-lg flex items-center justify-center">
+                    <i class="bi {{ system_icons[system_name] }} text-{{ system_colors[system_name] }}-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-xl font-semibold text-gray-800">{{ system_name.title() }} System</h2>
+                    <p class="text-gray-600">{{ system_results|length }} results found</p>
+                </div>
+            </div>
+            <a href="{{ system_urls[system_name] }}" target="_blank" 
+               class="bg-{{ system_colors[system_name] }}-600 text-white px-4 py-2 rounded-md hover:bg-{{ system_colors[system_name] }}-700 transition-colors">
+                <i class="bi bi-box-arrow-up-right mr-1"></i>Open System
+            </a>
+        </div>
+        
+        <div class="space-y-4">
+            {% for result in system_results[:5] %}
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-800 mb-2">{{ result.title }}</h4>
+                        <p class="text-gray-600 mb-2">{{ result.description }}</p>
+                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                            <span><i class="bi bi-folder mr-1"></i>{{ result.collection }}</span>
+                            <span><i class="bi bi-calendar mr-1"></i>{{ result.date }}</span>
+                            {% if result.relevance_score %}
+                            <span><i class="bi bi-star mr-1"></i>{{ result.relevance_score }}% match</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="ml-4 flex space-x-2">
+                        <button onclick="viewDetails('{{ system_name }}', '{{ result.id }}')" 
+                                class="text-{{ system_colors[system_name] }}-600 hover:text-{{ system_colors[system_name] }}-700">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <a href="{{ result.url }}" target="_blank" 
+                           class="text-{{ system_colors[system_name] }}-600 hover:text-{{ system_colors[system_name] }}-700">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                {% if result.highlights %}
+                <div class="mt-3 p-3 bg-yellow-50 rounded-md">
+                    <h5 class="text-sm font-medium text-gray-700 mb-1">Matched Content:</h5>
+                    <div class="text-sm text-gray-600">
+                        {% for highlight in result.highlights %}
+                        <p class="mb-1">...{{ highlight|safe }}...</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            {% if system_results|length > 5 %}
+            <div class="text-center">
+                <button onclick="loadMoreResults('{{ system_name }}')" 
+                        class="text-{{ system_colors[system_name] }}-600 hover:text-{{ system_colors[system_name] }}-700 font-medium">
+                    Load {{ system_results|length - 5 }} more results
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow-lg p-8 text-center">
+    <i class="bi bi-search text-gray-400 text-6xl mb-4"></i>
+    <h3 class="text-xl font-semibold text-gray-800 mb-2">No Results Found</h3>
+    <p class="text-gray-600 mb-6">We couldn't find any results matching your search criteria.</p>
+    
+    <div class="space-y-2 text-sm text-gray-600 mb-6">
+        <p>Try these suggestions:</p>
+        <ul class="list-disc list-inside space-y-1">
+            <li>Check your spelling</li>
+            <li>Use broader search terms</li>
+            <li>Search in all systems</li>
+            <li>Remove date filters</li>
+        </ul>
+    </div>
+    
+    <a href="{{ url_for('cross_system_search') }}" 
+       class="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors">
+        Start New Search
+    </a>
+</div>
+{% endif %}
+
+<!-- Search Suggestions -->
+{% if suggestions %}
+<div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Related Searches</h2>
+    <div class="flex flex-wrap gap-2">
+        {% for suggestion in suggestions %}
+        <a href="{{ url_for('cross_system_search', query=suggestion) }}" 
+           class="bg-gray-100 text-gray-700 px-3 py-2 rounded-md hover:bg-gray-200 transition-colors text-sm">
+            {{ suggestion }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Export Results -->
+{% if results %}
+<div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Export Results</h2>
+    <div class="flex space-x-4">
+        <button onclick="exportResults('csv')" 
+                class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+            <i class="bi bi-file-earmark-excel mr-2"></i>Export to CSV
+        </button>
+        <button onclick="exportResults('pdf')" 
+                class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors">
+            <i class="bi bi-file-earmark-pdf mr-2"></i>Export to PDF
+        </button>
+        <button onclick="exportResults('json')" 
+                class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+            <i class="bi bi-file-earmark-code mr-2"></i>Export to JSON
+        </button>
+    </div>
+</div>
+{% endif %}
+
+<!-- Result Details Modal -->
+<div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-96 overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="modalTitle" class="text-xl font-semibold text-gray-800">Result Details</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="bi bi-x-lg text-xl"></i>
+                    </button>
+                </div>
+                <div id="modalContent" class="text-gray-600">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewDetails(system, resultId) {
+    // Show loading state
+    document.getElementById('modalTitle').textContent = 'Loading...';
+    document.getElementById('modalContent').innerHTML = '<div class="text-center py-8"><i class="bi bi-hourglass-split text-2xl text-gray-400"></i><p class="mt-2 text-gray-600">Loading details...</p></div>';
+    document.getElementById('resultModal').classList.remove('hidden');
+    
+    // Fetch detailed information
+    fetch(`/api/search/details/${system}/${resultId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalContent').innerHTML = data.content;
+        })
+        .catch(error => {
+            document.getElementById('modalContent').innerHTML = '<div class="text-center py-8 text-red-600"><i class="bi bi-exclamation-triangle text-2xl"></i><p class="mt-2">Error loading details</p></div>';
+        });
+}
+
+function closeModal() {
+    document.getElementById('resultModal').classList.add('hidden');
+}
+
+function loadMoreResults(system) {
+    showNotification(`Loading more results from ${system} system...`, 'info');
+    
+    // Implementation would load additional results
+    // This is a placeholder for the actual functionality
+}
+
+function exportResults(format) {
+    const query = '{{ query }}';
+    const systemFilter = '{{ selected_system }}';
+    const dateFilter = '{{ selected_date_range }}';
+    
+    const exportUrl = `/api/search/export?format=${format}&query=${encodeURIComponent(query)}&system=${systemFilter}&date_range=${dateFilter}`;
+    
+    // Create a temporary link to trigger download
+    const link = document.createElement('a');
+    link.href = exportUrl;
+    link.download = `search_results_${Date.now()}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showNotification(`Exporting results to ${format.toUpperCase()}...`, 'info');
+}
+
+// Highlight search terms in results
+document.addEventListener('DOMContentLoaded', function() {
+    const query = '{{ query }}';
+    if (query) {
+        const terms = query.toLowerCase().split(' ');
+        const textNodes = document.querySelectorAll('.result-text');
+        
+        textNodes.forEach(node => {
+            let html = node.innerHTML;
+            terms.forEach(term => {
+                if (term.length > 2) {
+                    const regex = new RegExp(`(${term})`, 'gi');
+                    html = html.replace(regex, '<mark class="bg-yellow-300">$1</mark>');
+                }
+            });
+            node.innerHTML = html;
+        });
+    }
+});
+
+// Close modal when clicking outside
+document.getElementById('resultModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

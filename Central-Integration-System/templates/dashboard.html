@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-speedometer2 text-indigo-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">System Dashboard</h1>
+        <p class="text-xl text-gray-600 mb-8">Comprehensive monitoring and analytics</p>
+    </div>
+</div>
+
+<!-- Key Performance Indicators -->
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-database text-blue-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Database Size</h3>
+        <p class="text-3xl font-bold text-blue-600 mb-2">2.4 GB</p>
+        <p class="text-gray-600">Total storage used</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-people text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Active Users</h3>
+        <p class="text-3xl font-bold text-green-600 mb-2">47</p>
+        <p class="text-gray-600">Currently online</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-graph-up text-purple-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Daily Operations</h3>
+        <p class="text-3xl font-bold text-purple-600 mb-2">1,234</p>
+        <p class="text-gray-600">Cross-system transactions</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-shield-check text-orange-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Security Score</h3>
+        <p class="text-3xl font-bold text-orange-600 mb-2">98%</p>
+        <p class="text-gray-600">Security compliance</p>
+    </div>
+</div>
+
+<!-- System Performance Metrics -->
+<div class="grid lg:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Response Time Metrics</h2>
+        <div class="space-y-4">
+            {% for key, system in systems.items() %}
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-{{ system.color }}-100 rounded-lg flex items-center justify-center">
+                        <i class="bi {{ system.icon }} text-{{ system.color }}-600"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h4 class="font-semibold text-gray-800">{{ system.name.split()[0] }}</h4>
+                        <p class="text-sm text-gray-600">{{ system.name.split()[1:] | join(' ') }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-lg font-bold {% if system.response_time < 200 %}text-green-600{% elif system.response_time < 500 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                        {{ system.response_time }}ms
+                    </p>
+                    <p class="text-sm text-gray-600">avg response</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Resource Utilization</h2>
+        <div class="space-y-6">
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">CPU Usage</span>
+                    <span class="text-sm text-gray-600">34%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-blue-500 h-3 rounded-full" style="width: 34%"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Memory Usage</span>
+                    <span class="text-sm text-gray-600">67%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-yellow-500 h-3 rounded-full" style="width: 67%"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Disk Usage</span>
+                    <span class="text-sm text-gray-600">45%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-green-500 h-3 rounded-full" style="width: 45%"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Network I/O</span>
+                    <span class="text-sm text-gray-600">23%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-purple-500 h-3 rounded-full" style="width: 23%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Availability Chart -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">24-Hour System Availability</h2>
+    <div class="grid grid-cols-24 gap-1 mb-4">
+        {% for hour in range(24) %}
+        <div class="h-8 {% if hour < 22 %}bg-green-400{% elif hour < 23 %}bg-yellow-400{% else %}bg-red-400{% endif %} rounded text-xs text-white flex items-center justify-center">
+            {{ hour }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="flex items-center justify-center space-x-6 text-sm">
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-green-400 rounded mr-2"></div>
+            <span class="text-gray-600">Operational (92%)</span>
+        </div>
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-yellow-400 rounded mr-2"></div>
+            <span class="text-gray-600">Degraded (4%)</span>
+        </div>
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-red-400 rounded mr-2"></div>
+            <span class="text-gray-600">Down (4%)</span>
+        </div>
+    </div>
+</div>
+
+<!-- System Alerts and Notifications -->
+<div class="grid lg:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Active Alerts</h2>
+        <div class="space-y-4 max-h-96 overflow-y-auto">
+            <div class="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <i class="bi bi-exclamation-triangle text-red-600 text-xl"></i>
+                <div class="flex-1">
+                    <h4 class="font-semibold text-red-800">Critical: Database Connection Pool</h4>
+                    <p class="text-sm text-red-700 mt-1">Connection pool is 95% utilized. Consider scaling.</p>
+                    <p class="text-xs text-red-600 mt-2">2 minutes ago</p>
+                </div>
+                <button class="text-red-600 hover:text-red-800">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <i class="bi bi-exclamation-circle text-yellow-600 text-xl"></i>
+                <div class="flex-1">
+                    <h4 class="font-semibold text-yellow-800">Warning: Disk Space</h4>
+                    <p class="text-sm text-yellow-700 mt-1">System disk usage is above 80%.</p>
+                    <p class="text-xs text-yellow-600 mt-2">15 minutes ago</p>
+                </div>
+                <button class="text-yellow-600 hover:text-yellow-800">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <i class="bi bi-info-circle text-blue-600 text-xl"></i>
+                <div class="flex-1">
+                    <h4 class="font-semibold text-blue-800">Info: Scheduled Maintenance</h4>
+                    <p class="text-sm text-blue-700 mt-1">Database maintenance scheduled for tonight at 2 AM.</p>
+                    <p class="text-xs text-blue-600 mt-2">1 hour ago</p>
+                </div>
+                <button class="text-blue-600 hover:text-blue-800">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <button class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                View All Alerts
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">System Load Distribution</h2>
+        <div class="space-y-4">
+            {% for key, system in systems.items() %}
+            <div class="p-4 border rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-{{ system.color }}-100 rounded-full flex items-center justify-center">
+                            <i class="bi {{ system.icon }} text-{{ system.color }}-600"></i>
+                        </div>
+                        <span class="ml-3 font-medium text-gray-800">{{ system.name.split()[0] }}</span>
+                    </div>
+                    <span class="text-sm text-gray-600">{{ system.load }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-{{ system.color }}-500 h-2 rounded-full" style="width: {{ system.load }}%"></div>
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-gray-600">
+                    <span>{{ system.requests_per_minute }} req/min</span>
+                    <span>{{ system.active_connections }} connections</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Database Statistics -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Database Performance</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-collection text-blue-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Collections</h3>
+            <p class="text-2xl font-bold text-blue-600 mt-1">23</p>
+            <p class="text-sm text-gray-600">Total collections</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-file-earmark-text text-green-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Documents</h3>
+            <p class="text-2xl font-bold text-green-600 mt-1">45,678</p>
+            <p class="text-sm text-gray-600">Total documents</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-lightning text-purple-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Query Speed</h3>
+            <p class="text-2xl font-bold text-purple-600 mt-1">12ms</p>
+            <p class="text-sm text-gray-600">Average query time</p>
+        </div>
+    </div>
+    
+    <div class="mt-6 grid md:grid-cols-2 gap-6">
+        <div>
+            <h4 class="font-semibold text-gray-800 mb-3">Top Collections by Size</h4>
+            <div class="space-y-2">
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">bookings</span>
+                    <span class="text-sm font-medium text-gray-900">1.2 GB</span>
+                </div>
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">customers</span>
+                    <span class="text-sm font-medium text-gray-900">890 MB</span>
+                </div>
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">inventory</span>
+                    <span class="text-sm font-medium text-gray-900">650 MB</span>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h4 class="font-semibold text-gray-800 mb-3">Most Active Collections</h4>
+            <div class="space-y-2">
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">transactions</span>
+                    <span class="text-sm font-medium text-gray-900">1,234 ops/min</span>
+                </div>
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">employees</span>
+                    <span class="text-sm font-medium text-gray-900">567 ops/min</span>
+                </div>
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm text-gray-700">orders</span>
+                    <span class="text-sm font-medium text-gray-900">345 ops/min</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Integration Statistics -->
+<div class="bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Integration Performance</h2>
+    <div class="grid md:grid-cols-4 gap-6">
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-arrow-repeat text-indigo-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Sync Operations</h3>
+            <p class="text-2xl font-bold text-indigo-600 mt-1">1,456</p>
+            <p class="text-sm text-gray-600">Last 24 hours</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-check-circle text-green-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Success Rate</h3>
+            <p class="text-2xl font-bold text-green-600 mt-1">99.2%</p>
+            <p class="text-sm text-gray-600">Integration success</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-clock text-blue-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Avg Sync Time</h3>
+            <p class="text-2xl font-bold text-blue-600 mt-1">2.3s</p>
+            <p class="text-sm text-gray-600">Per operation</p>
+        </div>
+        
+        <div class="text-center p-4 border rounded-lg">
+            <i class="bi bi-exclamation-triangle text-red-600 text-3xl mb-2"></i>
+            <h3 class="font-semibold text-gray-800">Failed Syncs</h3>
+            <p class="text-2xl font-bold text-red-600 mt-1">12</p>
+            <p class="text-sm text-gray-600">Requires attention</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh dashboard data every 30 seconds
+setInterval(function() {
+    fetch('/api/dashboard/refresh')
+        .then(response => response.json())
+        .then(data => {
+            // Update key metrics
+            updateMetrics(data);
+        })
+        .catch(error => {
+            console.error('Error refreshing dashboard:', error);
+        });
+}, 30000);
+
+function updateMetrics(data) {
+    // Update active users
+    const activeUsersElement = document.querySelector('.active-users');
+    if (activeUsersElement && data.active_users) {
+        activeUsersElement.textContent = data.active_users;
+    }
+    
+    // Update daily operations
+    const dailyOpsElement = document.querySelector('.daily-operations');
+    if (dailyOpsElement && data.daily_operations) {
+        dailyOpsElement.textContent = data.daily_operations.toLocaleString();
+    }
+}
+
+// Real-time alerts
+function checkForAlerts() {
+    fetch('/api/alerts/check')
+        .then(response => response.json())
+        .then(data => {
+            if (data.new_alerts && data.new_alerts.length > 0) {
+                data.new_alerts.forEach(alert => {
+                    showNotification(alert.message, alert.type);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error checking alerts:', error);
+        });
+}
+
+// Check for alerts every 60 seconds
+setInterval(checkForAlerts, 60000);
+</script>
+{% endblock %}

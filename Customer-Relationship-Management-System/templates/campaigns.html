@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Campaigns - Customer Relationship Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Marketing Campaigns</h1>
+        <p class="text-gray-600">Create and manage marketing campaigns</p>
+    </div>
+    <a href="/crm/campaigns/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        <i class="bi bi-plus mr-2"></i>Create Campaign
+    </a>
+</div>
+
+<!-- Campaign Overview -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                <i class="bi bi-megaphone text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Active Campaigns</p>
+                <p class="text-2xl font-bold text-gray-900">{{ campaign_stats.active or 0 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                <i class="bi bi-eye text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Impressions</p>
+                <p class="text-2xl font-bold text-gray-900">{{ campaign_stats.total_impressions or 0 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                <i class="bi bi-cursor text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Click-through Rate</p>
+                <p class="text-2xl font-bold text-gray-900">{{ '%.2f'|format(campaign_stats.avg_ctr or 0) }}%</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                <i class="bi bi-people text-xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Leads Generated</p>
+                <p class="text-2xl font-bold text-gray-900">{{ campaign_stats.total_leads or 0 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form method="GET" class="flex flex-wrap gap-4">
+            <div class="flex-1 min-w-64">
+                <input type="text" name="search" value="{{ request.args.get('search', '') }}" 
+                       placeholder="Search campaigns..." 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Status</option>
+                    <option value="draft" {{ 'selected' if request.args.get('status') == 'draft' }}>Draft</option>
+                    <option value="active" {{ 'selected' if request.args.get('status') == 'active' }}>Active</option>
+                    <option value="paused" {{ 'selected' if request.args.get('status') == 'paused' }}>Paused</option>
+                    <option value="completed" {{ 'selected' if request.args.get('status') == 'completed' }}>Completed</option>
+                </select>
+            </div>
+            <div>
+                <select name="type" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Types</option>
+                    <option value="email" {{ 'selected' if request.args.get('type') == 'email' }}>Email</option>
+                    <option value="social_media" {{ 'selected' if request.args.get('type') == 'social_media' }}>Social Media</option>
+                    <option value="ppc" {{ 'selected' if request.args.get('type') == 'ppc' }}>PPC</option>
+                    <option value="content" {{ 'selected' if request.args.get('type') == 'content' }}>Content</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                <i class="bi bi-search mr-2"></i>Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Campaigns Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for campaign in campaigns %}
+    <div class="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ campaign.name }}</h3>
+                    <p class="text-sm text-gray-600">{{ campaign.type.replace('_', ' ').title() }}</p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if campaign.status == 'active' %}bg-green-100 text-green-800
+                    {% elif campaign.status == 'paused' %}bg-yellow-100 text-yellow-800
+                    {% elif campaign.status == 'completed' %}bg-blue-100 text-blue-800
+                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {{ campaign.status.title() }}
+                </span>
+            </div>
+
+            <p class="text-sm text-gray-700 mb-4">{{ campaign.description[:100] }}...</p>
+
+            <div class="space-y-3 mb-4">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Budget:</span>
+                    <span class="text-gray-900">${{ '%.2f'|format(campaign.budget or 0) }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Spent:</span>
+                    <span class="text-gray-900">${{ '%.2f'|format(campaign.spent or 0) }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Impressions:</span>
+                    <span class="text-gray-900">{{ campaign.impressions or 0 }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Clicks:</span>
+                    <span class="text-gray-900">{{ campaign.clicks or 0 }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">CTR:</span>
+                    <span class="text-gray-900">{{ '%.2f'|format(campaign.ctr or 0) }}%</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Leads:</span>
+                    <span class="text-gray-900">{{ campaign.leads_generated or 0 }}</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-600">Budget Progress</span>
+                    <span class="text-gray-900">{{ '%.1f'|format((campaign.spent / campaign.budget * 100) if campaign.budget > 0 else 0) }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    {% set budget_percentage = (campaign.spent / campaign.budget * 100) if campaign.budget > 0 else 0 %}
+                    <div class="h-2 rounded-full {% if budget_percentage >= 90 %}bg-red-600{% elif budget_percentage >= 70 %}bg-yellow-600{% else %}bg-green-600{% endif %}" 
+                         style="width: {{ budget_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <div class="text-xs text-gray-500">
+                    {{ campaign.start_date.strftime('%m/%d/%Y') }} - {{ campaign.end_date.strftime('%m/%d/%Y') if campaign.end_date else 'Ongoing' }}
+                </div>
+                <div class="flex space-x-2">
+                    <a href="/crm/campaigns/{{ campaign.id }}" class="text-blue-600 hover:text-blue-800">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="/crm/campaigns/{{ campaign.id }}/edit" class="text-green-600 hover:text-green-800">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    {% if campaign.status == 'active' %}
+                    <button onclick="pauseCampaign({{ campaign.id }})" class="text-yellow-600 hover:text-yellow-800">
+                        <i class="bi bi-pause"></i>
+                    </button>
+                    {% elif campaign.status == 'paused' %}
+                    <button onclick="resumeCampaign({{ campaign.id }})" class="text-green-600 hover:text-green-800">
+                        <i class="bi bi-play"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-12">
+        <i class="bi bi-megaphone text-4xl text-gray-400 mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No campaigns found</h3>
+        <p class="text-gray-600 mb-4">Create your first marketing campaign to get started</p>
+        <a href="/crm/campaigns/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+            <i class="bi bi-plus mr-2"></i>Create Campaign
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Performance Summary -->
+{% if campaigns %}
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Campaign Performance Summary</h2>
+    </div>
+    <div class="p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Campaign</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Budget</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Spent</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Impressions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Clicks</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">CTR</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Leads</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ROI</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for campaign in campaigns %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ campaign.name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ campaign.type.replace('_', ' ').title() }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            ${{ '%.2f'|format(campaign.budget or 0) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            ${{ '%.2f'|format(campaign.spent or 0) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ campaign.impressions or 0 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ campaign.clicks or 0 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ '%.2f'|format(campaign.ctr or 0) }}%
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ campaign.leads_generated or 0 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            {% set roi = campaign.roi or 0 %}
+                            <span class="{% if roi > 0 %}text-green-600{% elif roi < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+                                {{ '%.1f'|format(roi) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+function pauseCampaign(campaignId) {
+    if (confirm('Are you sure you want to pause this campaign?')) {
+        fetch(`/crm/campaigns/${campaignId}/pause`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error pausing campaign');
+            }
+        });
+    }
+}
+
+function resumeCampaign(campaignId) {
+    if (confirm('Are you sure you want to resume this campaign?')) {
+        fetch(`/crm/campaigns/${campaignId}/resume`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error resuming campaign');
+            }
+        });
+    }
+}
+{% endblock %}

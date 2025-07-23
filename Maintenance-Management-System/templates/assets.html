@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Assets - Maintenance Management System{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Asset Management</h1>
+        <p class="text-gray-600">Track and manage all facility assets</p>
+    </div>
+    <a href="/maintenance/assets/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        <i class="bi bi-plus mr-2"></i>Add Asset
+    </a>
+</div>
+
+<!-- Search and Filters -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <form method="GET" class="flex flex-wrap gap-4">
+            <div class="flex-1 min-w-64">
+                <input type="text" name="search" value="{{ request.args.get('search', '') }}" 
+                       placeholder="Search assets..." 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <select name="category" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Categories</option>
+                    <option value="HVAC" {{ 'selected' if request.args.get('category') == 'HVAC' }}>HVAC</option>
+                    <option value="Electrical" {{ 'selected' if request.args.get('category') == 'Electrical' }}>Electrical</option>
+                    <option value="Plumbing" {{ 'selected' if request.args.get('category') == 'Plumbing' }}>Plumbing</option>
+                    <option value="Safety" {{ 'selected' if request.args.get('category') == 'Safety' }}>Safety</option>
+                    <option value="IT" {{ 'selected' if request.args.get('category') == 'IT' }}>IT Equipment</option>
+                    <option value="Furniture" {{ 'selected' if request.args.get('category') == 'Furniture' }}>Furniture</option>
+                </select>
+            </div>
+            <div>
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Status</option>
+                    <option value="operational" {{ 'selected' if request.args.get('status') == 'operational' }}>Operational</option>
+                    <option value="maintenance" {{ 'selected' if request.args.get('status') == 'maintenance' }}>Under Maintenance</option>
+                    <option value="out_of_service" {{ 'selected' if request.args.get('status') == 'out_of_service' }}>Out of Service</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                <i class="bi bi-search mr-2"></i>Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Assets Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for asset in assets %}
+    <div class="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ asset.name }}</h3>
+                    <p class="text-sm text-gray-600">{{ asset.asset_tag }}</p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if asset.status == 'operational' %}bg-green-100 text-green-800
+                    {% elif asset.status == 'maintenance' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ asset.status.replace('_', ' ').title() }}
+                </span>
+            </div>
+
+            <div class="space-y-2 mb-4">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Category:</span>
+                    <span class="text-gray-900">{{ asset.category }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Location:</span>
+                    <span class="text-gray-900">{{ asset.location }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Purchase Date:</span>
+                    <span class="text-gray-900">{{ asset.purchase_date.strftime('%m/%d/%Y') if asset.purchase_date else 'N/A' }}</span>
+                </div>
+                {% if asset.warranty_expiry %}
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Warranty Expires:</span>
+                    <span class="text-gray-900 {% if asset.warranty_expiry < today %}text-red-600{% endif %}">
+                        {{ asset.warranty_expiry.strftime('%m/%d/%Y') }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex justify-between items-center">
+                <div class="text-sm text-gray-600">
+                    Last Maintenance: {{ asset.last_maintenance.strftime('%m/%d/%Y') if asset.last_maintenance else 'Never' }}
+                </div>
+                <div class="flex space-x-2">
+                    <a href="/maintenance/assets/{{ asset.id }}" class="text-blue-600 hover:text-blue-800">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="/maintenance/assets/{{ asset.id }}/edit" class="text-green-600 hover:text-green-800">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="/maintenance/work_orders/new?asset_id={{ asset.id }}" class="text-orange-600 hover:text-orange-800">
+                        <i class="bi bi-clipboard-plus"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-12">
+        <i class="bi bi-laptop text-4xl text-gray-400 mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No assets found</h3>
+        <p class="text-gray-600 mb-4">Get started by adding your first asset</p>
+        <a href="/maintenance/assets/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+            <i class="bi bi-plus mr-2"></i>Add Asset
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Asset Summary -->
+{% if assets %}
+<div class="mt-8 bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Asset Summary</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="text-center">
+            <div class="text-2xl font-bold text-green-600">{{ summary.operational or 0 }}</div>
+            <div class="text-sm text-gray-600">Operational</div>
+        </div>
+        <div class="text-center">
+            <div class="text-2xl font-bold text-yellow-600">{{ summary.maintenance or 0 }}</div>
+            <div class="text-sm text-gray-600">Under Maintenance</div>
+        </div>
+        <div class="text-center">
+            <div class="text-2xl font-bold text-red-600">{{ summary.out_of_service or 0 }}</div>
+            <div class="text-sm text-gray-600">Out of Service</div>
+        </div>
+        <div class="text-center">
+            <div class="text-2xl font-bold text-orange-600">{{ summary.warranty_expiring or 0 }}</div>
+            <div class="text-sm text-gray-600">Warranty Expiring Soon</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

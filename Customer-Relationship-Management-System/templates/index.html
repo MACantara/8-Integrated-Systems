@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-person-hearts text-pink-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Customer Relationship Management</h1>
+        <p class="text-xl text-gray-600 mb-8">Build stronger relationships and drive business growth</p>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-people text-pink-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Total Customers</h3>
+        <p class="text-3xl font-bold text-pink-600 mb-2">{{ total_customers }}</p>
+        <p class="text-gray-600">Active accounts</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-person-plus text-blue-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">New Leads</h3>
+        <p class="text-3xl font-bold text-blue-600 mb-2">{{ new_leads }}</p>
+        <p class="text-gray-600">This month</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-target text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Open Opportunities</h3>
+        <p class="text-3xl font-bold text-green-600 mb-2">{{ open_opportunities }}</p>
+        <p class="text-gray-600">In pipeline</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-currency-dollar text-purple-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Revenue</h3>
+        <p class="text-3xl font-bold text-purple-600 mb-2">${{ total_revenue }}</p>
+        <p class="text-gray-600">This quarter</p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-8">
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+        <div class="space-y-4">
+            <a href="{{ url_for('customers_page') }}" class="block w-full bg-pink-600 text-white p-4 rounded-lg hover:bg-pink-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-person-plus text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Add New Customer</h3>
+                        <p class="text-sm opacity-90">Register a new customer</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('leads_page') }}" class="block w-full bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-bullseye text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Create Lead</h3>
+                        <p class="text-sm opacity-90">Add a new sales lead</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('campaigns_page') }}" class="block w-full bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-megaphone text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">Launch Campaign</h3>
+                        <p class="text-sm opacity-90">Start marketing campaign</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('reports_page') }}" class="block w-full bg-purple-600 text-white p-4 rounded-lg hover:bg-purple-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-graph-up text-2xl mr-3"></i>
+                    <div>
+                        <h3 class="font-semibold">View Reports</h3>
+                        <p class="text-sm opacity-90">Sales and customer analytics</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Recent Activities</h2>
+        <div class="space-y-4">
+            {% for activity in recent_activities %}
+            <div class="flex items-start space-x-3">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-pink-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-{{ activity.icon }} text-pink-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">{{ activity.description }}</p>
+                    <p class="text-xs text-gray-500">{{ activity.timestamp }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="mt-6">
+            <a href="/activity" class="text-pink-600 hover:text-pink-700 text-sm font-medium">
+                View all activity →
+            </a>
+        </div>
+    </div>
+
+    <!-- Hot Leads -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Hot Leads</h2>
+        <div class="space-y-4">
+            {% for lead in hot_leads %}
+            <div class="border-l-4 border-red-400 bg-red-50 p-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="font-semibold text-red-800">{{ lead.company_name }}</h4>
+                        <p class="text-sm text-red-600">{{ lead.contact_name }}</p>
+                        <p class="text-xs text-red-500">Score: {{ lead.lead_score }}/100</p>
+                    </div>
+                    <button onclick="contactLead('{{ lead._id }}')" class="text-red-600 hover:text-red-800">
+                        <i class="bi bi-telephone"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if hot_leads %}
+        <div class="mt-6">
+            <button onclick="contactAllHotLeads()" class="w-full bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors">
+                Contact All Hot Leads
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-8 grid lg:grid-cols-2 gap-8">
+    <!-- Sales Pipeline -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Sales Pipeline</h2>
+        <div class="space-y-4">
+            {% for stage in pipeline_stages %}
+            <div class="flex justify-between items-center">
+                <span class="text-gray-700">{{ stage.name }}</span>
+                <div class="flex items-center space-x-3">
+                    <div class="w-32 bg-gray-200 rounded-full h-2">
+                        <div class="bg-pink-500 h-2 rounded-full" style="width: {{ (stage.count / stage.total * 100) if stage.total > 0 else 0 }}%"></div>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-600 w-16">${{ stage.value }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Customers -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Top Customers</h2>
+        <div class="space-y-4">
+            {% for customer in top_customers %}
+            <div class="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center">
+                        <span class="text-pink-600 font-semibold">{{ customer.company_name[0] if customer.company_name else customer.first_name[0] }}</span>
+                    </div>
+                    <div class="ml-3">
+                        <h4 class="font-semibold text-gray-800">{{ customer.company_name or (customer.first_name + ' ' + customer.last_name) }}</h4>
+                        <p class="text-sm text-gray-600">{{ customer.industry or customer.email }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-green-600">${{ customer.total_value }}</p>
+                    <p class="text-xs text-gray-500">Lifetime value</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Performance Metrics</h2>
+    <div class="grid md:grid-cols-4 gap-6">
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Conversion Rate</h3>
+            <p class="text-3xl font-bold text-green-600">{{ conversion_rate }}%</p>
+            <p class="text-sm text-gray-600">Lead to customer</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Avg Deal Size</h3>
+            <p class="text-3xl font-bold text-blue-600">${{ avg_deal_size }}</p>
+            <p class="text-sm text-gray-600">Per closed deal</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Sales Cycle</h3>
+            <p class="text-3xl font-bold text-purple-600">{{ avg_sales_cycle }}</p>
+            <p class="text-sm text-gray-600">Days average</p>
+        </div>
+        <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-800">Customer Satisfaction</h3>
+            <p class="text-3xl font-bold text-orange-600">{{ customer_satisfaction }}/5</p>
+            <p class="text-sm text-gray-600">Average rating</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function contactLead(leadId) {
+    if (confirm('Mark this lead as contacted?')) {
+        fetch(`/api/leads/${leadId}/contact`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                showNotification('Lead marked as contacted');
+                location.reload();
+            } else {
+                showNotification('Error updating lead', 'error');
+            }
+        });
+    }
+}
+
+function contactAllHotLeads() {
+    if (confirm('Mark all hot leads as contacted?')) {
+        fetch('/api/leads/contact-hot-leads', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                showNotification('All hot leads contacted');
+                location.reload();
+            } else {
+                showNotification('Error contacting leads', 'error');
+            }
+        });
+    }
+}
+
+// Update dashboard data every 10 minutes
+setInterval(function() {
+    fetch('/api/dashboard/refresh')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+}, 600000); // 10 minutes
+</script>
+{% endblock %}

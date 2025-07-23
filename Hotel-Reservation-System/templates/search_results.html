@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Grand Hotel{% endblock %}
+
+{% block content %}
+<section class="py-24 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Available Rooms</h1>
+            <p class="text-lg text-gray-600">
+                {{ check_in }} to {{ check_out }} • {{ guests }} guest{{ 's' if guests > 1 else '' }}
+            </p>
+        </div>
+        
+        {% if rooms %}
+        <div class="space-y-6">
+            {% for room in rooms %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                <div class="md:flex">
+                    <div class="md:w-1/3 h-64 md:h-auto bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                        <i class="bi bi-house-door text-6xl text-white"></i>
+                    </div>
+                    
+                    <div class="md:w-2/3 p-6 md:p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-2">{{ room.type }}</h3>
+                                <p class="text-gray-600 mb-2">
+                                    <i class="bi bi-people mr-1"></i>Up to {{ room.capacity }} guest{{ 's' if room.capacity > 1 else '' }}
+                                </p>
+                                <p class="text-gray-600">
+                                    <i class="bi bi-calendar-range mr-1"></i>{{ room.nights }} night{{ 's' if room.nights > 1 else '' }}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-500">${{ room.price }}/night</div>
+                                <div class="text-2xl font-bold text-blue-600">${{ room.total_price }}</div>
+                                <div class="text-sm text-gray-500">total</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-medium text-gray-800 mb-2">Amenities:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                {% for amenity in room.amenities %}
+                                <span class="bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded">{{ amenity }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <a href="{{ url_for('book', room_id=room.id) }}" 
+                               class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors font-semibold">
+                                <i class="bi bi-calendar-check mr-2"></i>Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <i class="bi bi-exclamation-triangle text-6xl text-gray-400 mb-4"></i>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">No Rooms Available</h2>
+            <p class="text-gray-600 mb-6">Sorry, no rooms are available for the selected dates and number of guests.</p>
+            <a href="{{ url_for('index') }}" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors font-semibold">
+                <i class="bi bi-arrow-left mr-2"></i>Search Again
+            </a>
+        </div>
+        {% endif %}
+        
+        <div class="text-center mt-8">
+            <a href="{{ url_for('index') }}" class="text-blue-600 hover:text-blue-800 transition-colors">
+                <i class="bi bi-arrow-left mr-1"></i>Back to Search
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

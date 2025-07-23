@@ -1,0 +1,77 @@
+/* Restaurant Management System Styles */
+
+.restaurant-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.restaurant-card:hover {
+    transform: translateY(-2px);
+}
+
+.menu-item-card {
+    border-left: 4px solid #ea580c;
+}
+
+.table-card {
+    border: 2px solid #e5e7eb;
+    transition: border-color 0.2s ease-in-out;
+}
+
+.table-card.available {
+    border-color: #10b981;
+}
+
+.table-card.occupied {
+    border-color: #ef4444;
+}
+
+.table-card.reserved {
+    border-color: #f59e0b;
+}
+
+.order-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.order-status.pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.order-status.preparing {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.order-status.ready {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.order-status.completed {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.kitchen-order-card {
+    border-left: 4px solid #ea580c;
+    background: linear-gradient(135deg, #ffffff 0%, #fef3c7 100%);
+}
+
+.notification {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

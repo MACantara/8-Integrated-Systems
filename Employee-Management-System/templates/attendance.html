@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-800">Attendance Tracking</h1>
+        <div class="flex space-x-3">
+            <button onclick="markAttendance()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+                <i class="bi bi-check-circle mr-2"></i>Mark Attendance
+            </button>
+            <button onclick="generateReport()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                <i class="bi bi-file-earmark-text mr-2"></i>Generate Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-green-100 text-green-600">
+                <i class="bi bi-check-circle text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold text-gray-800">Present Today</h3>
+                <p class="text-2xl font-bold text-green-600">28</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-red-100 text-red-600">
+                <i class="bi bi-x-circle text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold text-gray-800">Absent Today</h3>
+                <p class="text-2xl font-bold text-red-600">2</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-orange-100 text-orange-600">
+                <i class="bi bi-clock text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold text-gray-800">Late Arrivals</h3>
+                <p class="text-2xl font-bold text-orange-600">3</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                <i class="bi bi-percentage text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold text-gray-800">Attendance Rate</h3>
+                <p class="text-2xl font-bold text-blue-600">93.3%</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Today's Attendance</h2>
+        <div class="flex space-x-4">
+            <input type="date" id="attendanceDate" value="{{ current_date }}" 
+                   class="px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+            <select id="departmentFilter" class="px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                <option value="">All Departments</option>
+                <option value="IT">IT</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="Operations">Operations</option>
+                <option value="Sales">Sales</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full bg-white">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-out</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Worked</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200" id="attendanceTableBody">
+                {% for record in attendance_records %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-green-600 font-semibold text-sm">{{ record.employee_name[0] }}</span>
+                            </div>
+                            <div class="ml-3">
+                                <div class="text-sm font-medium text-gray-900">{{ record.employee_name }}</div>
+                                <div class="text-sm text-gray-500">{{ record.employee_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ record.department }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {% if record.check_in %}{{ record.check_in }}{% else %}-{% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {% if record.check_out %}{{ record.check_out }}{% else %}-{% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {% if record.hours_worked %}{{ record.hours_worked }}{% else %}-{% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                   {% if record.status == 'Present' %}bg-green-100 text-green-800
+                                   {% elif record.status == 'Late' %}bg-orange-100 text-orange-800
+                                   {% elif record.status == 'Absent' %}bg-red-100 text-red-800
+                                   {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        {% if not record.check_in %}
+                        <button onclick="checkIn('{{ record.employee_id }}')" class="text-green-600 hover:text-green-900 mr-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Check In
+                        </button>
+                        {% elif not record.check_out %}
+                        <button onclick="checkOut('{{ record.employee_id }}')" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="bi bi-box-arrow-right"></i> Check Out
+                        </button>
+                        {% endif %}
+                        <button onclick="editAttendance('{{ record._id }}')" class="text-orange-600 hover:text-orange-900">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Mark Attendance Modal -->
+<div id="markAttendanceModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Mark Attendance</h3>
+            <button onclick="closeMarkAttendanceModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form id="markAttendanceForm">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Employee</label>
+                    <select name="employee_id" required 
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                        <option value="">Select Employee</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.employee_id }}">{{ employee.first_name }} {{ employee.last_name }} ({{ employee.employee_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" name="date" required value="{{ current_date }}"
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Check-in Time</label>
+                        <input type="time" name="check_in"
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Check-out Time</label>
+                        <input type="time" name="check_out"
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Status</label>
+                    <select name="status" required 
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Half Day">Half Day</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Notes</label>
+                    <textarea name="notes" rows="3"
+                              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500"></textarea>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button type="button" onclick="closeMarkAttendanceModal()" 
+                        class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" 
+                        class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                    Mark Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function markAttendance() {
+    document.getElementById('markAttendanceModal').classList.remove('hidden');
+    document.getElementById('markAttendanceModal').classList.add('flex');
+}
+
+function closeMarkAttendanceModal() {
+    document.getElementById('markAttendanceModal').classList.add('hidden');
+    document.getElementById('markAttendanceModal').classList.remove('flex');
+    document.getElementById('markAttendanceForm').reset();
+}
+
+function checkIn(employeeId) {
+    const currentTime = new Date().toLocaleTimeString('en-US', { hour12: false });
+    
+    fetch('/api/attendance/checkin', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            employee_id: employeeId,
+            check_in: currentTime,
+            date: new Date().toISOString().split('T')[0]
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            location.reload();
+        } else {
+            alert('Error checking in');
+        }
+    });
+}
+
+function checkOut(employeeId) {
+    const currentTime = new Date().toLocaleTimeString('en-US', { hour12: false });
+    
+    fetch('/api/attendance/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            employee_id: employeeId,
+            check_out: currentTime,
+            date: new Date().toISOString().split('T')[0]
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            location.reload();
+        } else {
+            alert('Error checking out');
+        }
+    });
+}
+
+function editAttendance(recordId) {
+    // Implement edit functionality
+    console.log('Edit attendance:', recordId);
+}
+
+function generateReport() {
+    const startDate = prompt('Enter start date (YYYY-MM-DD):');
+    const endDate = prompt('Enter end date (YYYY-MM-DD):');
+    
+    if (startDate && endDate) {
+        window.open(`/api/attendance/report?start_date=${startDate}&end_date=${endDate}`, '_blank');
+    }
+}
+
+document.getElementById('markAttendanceForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const attendanceData = Object.fromEntries(formData);
+    
+    fetch('/api/attendance', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(attendanceData)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            closeMarkAttendanceModal();
+            location.reload();
+        } else {
+            alert('Error marking attendance');
+        }
+    });
+});
+
+// Filter by date and department
+document.getElementById('attendanceDate').addEventListener('change', function() {
+    filterAttendance();
+});
+
+document.getElementById('departmentFilter').addEventListener('change', function() {
+    filterAttendance();
+});
+
+function filterAttendance() {
+    const date = document.getElementById('attendanceDate').value;
+    const department = document.getElementById('departmentFilter').value;
+    
+    // Reload page with filters
+    const params = new URLSearchParams();
+    if (date) params.append('date', date);
+    if (department) params.append('department', department);
+    
+    window.location.href = '/attendance?' + params.toString();
+}
+
+// Real-time clock
+function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    document.title = `Attendance Tracking - ${timeString}`;
+}
+
+setInterval(updateClock, 1000);
+</script>
+{% endblock %}

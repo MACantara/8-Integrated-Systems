@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Schedules - Maintenance Management System{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Maintenance Schedules</h1>
+        <p class="text-gray-600">Plan and manage preventive maintenance schedules</p>
+    </div>
+    <a href="/maintenance/schedules/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        <i class="bi bi-plus mr-2"></i>Create Schedule
+    </a>
+</div>
+
+<!-- View Toggle -->
+<div class="mb-6">
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex justify-between items-center">
+            <div class="flex space-x-4">
+                <button onclick="toggleView('calendar')" id="calendarBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg">
+                    <i class="bi bi-calendar mr-2"></i>Calendar View
+                </button>
+                <button onclick="toggleView('list')" id="listBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">
+                    <i class="bi bi-list mr-2"></i>List View
+                </button>
+            </div>
+            <div class="flex space-x-2">
+                <select id="filterStatus" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Status</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="overdue">Overdue</option>
+                </select>
+                <select id="filterAsset" class="px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">All Assets</option>
+                    {% for asset in assets %}
+                    <option value="{{ asset.id }}">{{ asset.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Calendar View -->
+<div id="calendarView" class="bg-white rounded-lg shadow">
+    <div class="p-6">
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center space-x-4">
+                <button id="prevMonth" class="p-2 hover:bg-gray-100 rounded">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <h2 id="currentMonth" class="text-xl font-semibold text-gray-900"></h2>
+                <button id="nextMonth" class="p-2 hover:bg-gray-100 rounded">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+            <button id="todayBtn" class="px-4 py-2 bg-blue-600 text-white rounded">Today</button>
+        </div>
+        
+        <!-- Calendar Grid -->
+        <div class="grid grid-cols-7 gap-1 mb-4">
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Sun</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Mon</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Tue</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Wed</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Thu</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Fri</div>
+            <div class="p-3 text-center text-sm font-medium text-gray-500">Sat</div>
+        </div>
+        
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1">
+            <!-- Calendar days will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- List View (Initially Hidden) -->
+<div id="listView" class="bg-white rounded-lg shadow hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Frequency</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Next Due</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for schedule in schedules %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">{{ schedule.title }}</div>
+                        <div class="text-sm text-gray-500">{{ schedule.description[:50] }}...</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ schedule.asset.name if schedule.asset else 'Multiple Assets' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ schedule.frequency.replace('_', ' ').title() }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <span class="{% if schedule.next_due < today %}text-red-600 font-semibold{% endif %}">
+                            {{ schedule.next_due.strftime('%m/%d/%Y') }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if schedule.status == 'completed' %}bg-green-100 text-green-800
+                            {% elif schedule.status == 'in_progress' %}bg-blue-100 text-blue-800
+                            {% elif schedule.status == 'overdue' %}bg-red-100 text-red-800
+                            {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                            {{ schedule.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ schedule.assigned_technician.name if schedule.assigned_technician else 'Unassigned' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="/maintenance/schedules/{{ schedule.id }}" class="text-blue-600 hover:text-blue-900">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="/maintenance/schedules/{{ schedule.id }}/edit" class="text-green-600 hover:text-green-900">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% if schedule.status == 'scheduled' %}
+                            <button onclick="markComplete({{ schedule.id }})" class="text-purple-600 hover:text-purple-900">
+                                <i class="bi bi-check-circle"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center">
+                        <i class="bi bi-calendar-x text-4xl text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No maintenance schedules</h3>
+                        <p class="text-gray-600 mb-4">Create your first maintenance schedule to get started</p>
+                        <a href="/maintenance/schedules/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                            <i class="bi bi-plus mr-2"></i>Create Schedule
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upcoming Maintenance -->
+<div class="mt-8 bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Upcoming Maintenance (Next 7 Days)</h2>
+    </div>
+    <div class="p-6">
+        {% if upcoming_schedules %}
+            <div class="space-y-4">
+                {% for schedule in upcoming_schedules %}
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="p-2 rounded-full bg-blue-100 text-blue-600 mr-4">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-900">{{ schedule.title }}</h3>
+                            <p class="text-sm text-gray-600">{{ schedule.asset.name if schedule.asset else 'Multiple Assets' }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900">
+                            {{ schedule.next_due.strftime('%m/%d/%Y') }}
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            {{ schedule.assigned_technician.name if schedule.assigned_technician else 'Unassigned' }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No upcoming maintenance scheduled</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+let currentDate = new Date();
+const schedules = {{ schedules_json|safe }};
+
+function toggleView(view) {
+    const calendarView = document.getElementById('calendarView');
+    const listView = document.getElementById('listView');
+    const calendarBtn = document.getElementById('calendarBtn');
+    const listBtn = document.getElementById('listBtn');
+    
+    if (view === 'calendar') {
+        calendarView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        calendarBtn.classList.add('bg-blue-600', 'text-white');
+        calendarBtn.classList.remove('bg-gray-200', 'text-gray-700');
+        listBtn.classList.add('bg-gray-200', 'text-gray-700');
+        listBtn.classList.remove('bg-blue-600', 'text-white');
+        renderCalendar();
+    } else {
+        calendarView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        listBtn.classList.add('bg-blue-600', 'text-white');
+        listBtn.classList.remove('bg-gray-200', 'text-gray-700');
+        calendarBtn.classList.add('bg-gray-200', 'text-gray-700');
+        calendarBtn.classList.remove('bg-blue-600', 'text-white');
+    }
+}
+
+function renderCalendar() {
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    document.getElementById('currentMonth').textContent = 
+        monthNames[currentDate.getMonth()] + ' ' + currentDate.getFullYear();
+    
+    const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+    const startDate = new Date(firstDay);
+    startDate.setDate(startDate.getDate() - firstDay.getDay());
+    
+    const calendarGrid = document.getElementById('calendarGrid');
+    calendarGrid.innerHTML = '';
+    
+    for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(startDate);
+        cellDate.setDate(startDate.getDate() + i);
+        
+        const dayCell = document.createElement('div');
+        dayCell.className = 'min-h-24 p-2 border border-gray-200 ' +
+            (cellDate.getMonth() !== currentDate.getMonth() ? 'bg-gray-50 text-gray-400' : 'bg-white');
+        
+        const dayNumber = document.createElement('div');
+        dayNumber.className = 'text-sm font-medium mb-1';
+        dayNumber.textContent = cellDate.getDate();
+        dayCell.appendChild(dayNumber);
+        
+        // Add schedules for this day
+        const daySchedules = schedules.filter(schedule => {
+            const scheduleDate = new Date(schedule.next_due);
+            return scheduleDate.toDateString() === cellDate.toDateString();
+        });
+        
+        daySchedules.forEach(schedule => {
+            const scheduleElement = document.createElement('div');
+            scheduleElement.className = 'text-xs p-1 mb-1 rounded truncate ' +
+                (schedule.status === 'overdue' ? 'bg-red-100 text-red-800' :
+                 schedule.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                 'bg-yellow-100 text-yellow-800');
+            scheduleElement.textContent = schedule.title;
+            scheduleElement.title = schedule.title + ' - ' + (schedule.asset_name || 'Multiple Assets');
+            dayCell.appendChild(scheduleElement);
+        });
+        
+        calendarGrid.appendChild(dayCell);
+    }
+}
+
+function markComplete(scheduleId) {
+    if (confirm('Mark this maintenance schedule as complete?')) {
+        fetch(`/maintenance/schedules/${scheduleId}/complete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error marking schedule as complete');
+            }
+        });
+    }
+}
+
+// Event listeners
+document.getElementById('prevMonth').addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+});
+
+document.getElementById('nextMonth').addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+});
+
+document.getElementById('todayBtn').addEventListener('click', () => {
+    currentDate = new Date();
+    renderCalendar();
+});
+
+// Initialize calendar
+renderCalendar();
+{% endblock %}

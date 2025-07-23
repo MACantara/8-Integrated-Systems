@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-shop text-orange-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Restaurant Management System</h1>
+        <p class="text-xl text-gray-600 mb-8">Streamline your restaurant operations with our comprehensive management platform</p>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-card-list text-orange-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Menu Management</h3>
+        <p class="text-gray-600 mb-4">Manage menu items, categories, and pricing</p>
+        <a href="{{ url_for('menu') }}" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">
+            View Menu
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-calendar-check text-orange-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Table Reservations</h3>
+        <p class="text-gray-600 mb-4">Handle table bookings and customer requests</p>
+        <a href="{{ url_for('reservations_page') }}" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">
+            Manage Reservations
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-receipt text-orange-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Order Management</h3>
+        <p class="text-gray-600 mb-4">Process and track customer orders</p>
+        <a href="{{ url_for('orders_page') }}" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">
+            View Orders
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-fire text-orange-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Kitchen Dashboard</h3>
+        <p class="text-gray-600 mb-4">Monitor order preparation and completion</p>
+        <a href="{{ url_for('kitchen') }}" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">
+            Kitchen View
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-lg p-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">System Overview</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-orange-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-orange-800 mb-3">Today's Statistics</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Reservations:</span>
+                    <span class="font-semibold">12</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Orders:</span>
+                    <span class="font-semibold">28</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Revenue:</span>
+                    <span class="font-semibold">$1,245</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-green-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-green-800 mb-3">Table Status</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Available:</span>
+                    <span class="font-semibold text-green-600">8</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Occupied:</span>
+                    <span class="font-semibold text-orange-600">4</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Reserved:</span>
+                    <span class="font-semibold text-blue-600">2</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-blue-800 mb-3">Kitchen Status</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Pending Orders:</span>
+                    <span class="font-semibold text-orange-600">5</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Preparing:</span>
+                    <span class="font-semibold text-blue-600">3</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Ready:</span>
+                    <span class="font-semibold text-green-600">2</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

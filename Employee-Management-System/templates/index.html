@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+    <div class="text-center">
+        <i class="bi bi-people text-green-600 text-6xl mb-4"></i>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Employee Management System</h1>
+        <p class="text-xl text-gray-600 mb-8">Manage your workforce efficiently with comprehensive HR tools</p>
+    </div>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-people text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Employee Records</h3>
+        <p class="text-gray-600 mb-4">Manage employee profiles and information</p>
+        <a href="{{ url_for('employees_page') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+            View Employees
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-clock text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Attendance Tracking</h3>
+        <p class="text-gray-600 mb-4">Track employee attendance and work hours</p>
+        <a href="{{ url_for('attendance_page') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+            View Attendance
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-calendar3 text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Shift Management</h3>
+        <p class="text-gray-600 mb-4">Schedule and manage employee shifts</p>
+        <a href="{{ url_for('shifts_page') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+            Manage Shifts
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-cash text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Payroll Processing</h3>
+        <p class="text-gray-600 mb-4">Calculate wages and process payroll</p>
+        <a href="{{ url_for('payroll_page') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+            View Payroll
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-lg p-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">HR Overview</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-green-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-green-800 mb-3">Employee Statistics</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Total Employees:</span>
+                    <span class="font-semibold">{{ total_employees }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Active Employees:</span>
+                    <span class="font-semibold text-green-600">{{ active_employees }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Departments:</span>
+                    <span class="font-semibold">{{ departments_count }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-blue-800 mb-3">Today's Attendance</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Present:</span>
+                    <span class="font-semibold text-green-600">28</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Absent:</span>
+                    <span class="font-semibold text-red-600">2</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Late:</span>
+                    <span class="font-semibold text-orange-600">3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-purple-50 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-purple-800 mb-3">Upcoming Shifts</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Today:</span>
+                    <span class="font-semibold">15</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Tomorrow:</span>
+                    <span class="font-semibold">18</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">This Week:</span>
+                    <span class="font-semibold">89</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-servers text-indigo-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Total Systems</h3>
+        <p class="text-3xl font-bold text-indigo-600 mb-2">{{ total_systems }}</p>
+        <p class="text-gray-600">Integrated systems</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-check-circle text-green-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Online Systems</h3>
+        <p class="text-3xl font-bold text-green-600 mb-2">{{ online_systems }}</p>
+        <p class="text-gray-600">Currently active</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-arrow-repeat text-blue-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Data Syncs</h3>
+        <p class="text-3xl font-bold text-blue-600 mb-2">156</p>
+        <p class="text-gray-600">Today</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+        <i class="bi bi-speedometer text-purple-600 text-4xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Uptime</h3>
+        <p class="text-3xl font-bold text-purple-600 mb-2">99.8%</p>
+        <p class="text-gray-600">Average uptime</p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+    {% for key, system in systems.items() %}
+    <div class="system-card bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-{{ system.color }}-100 rounded-lg flex items-center justify-center">
+                        <i class="bi {{ system.icon }} text-{{ system.color }}-600 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-gray-800">{{ system.name.split()[0] }}</h3>
+                        <p class="text-sm text-gray-600">{{ system.name.split()[1:] | join(' ') }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full {% if system.status == 'online' %}bg-green-500{% else %}bg-red-500{% endif %}"></div>
+                    <span class="ml-2 text-sm {% if system.status == 'online' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ system.status.title() }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="space-y-2 text-sm text-gray-600">
+                <div class="flex justify-between">
+                    <span>Port:</span>
+                    <span class="font-medium">{{ system.port }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>URL:</span>
+                    <span class="font-medium truncate ml-2">{{ system.url }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex space-x-2">
+                <a href="{{ system.url }}" target="_blank" 
+                   class="flex-1 bg-{{ system.color }}-600 text-white text-sm py-2 px-3 rounded-md hover:bg-{{ system.color }}-700 transition-colors text-center">
+                    <i class="bi bi-box-arrow-up-right mr-1"></i>Open
+                </a>
+                <button onclick="checkSystemHealth('{{ key }}')" 
+                        class="flex-1 bg-gray-600 text-white text-sm py-2 px-3 rounded-md hover:bg-gray-700 transition-colors">
+                    <i class="bi bi-heart-pulse mr-1"></i>Check
+                </button>
+            </div>
+        </div>
+        
+        {% if system.status == 'online' %}
+        <div class="bg-green-50 px-6 py-3 border-t">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-green-700">Last sync:</span>
+                <span class="text-green-600 font-medium">2 minutes ago</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-red-50 px-6 py-3 border-t">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-red-700">Status:</span>
+                <span class="text-red-600 font-medium">Unreachable</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid lg:grid-cols-3 gap-8">
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+        <div class="space-y-4">
+            <button onclick="syncAllSystems()" class="block w-full bg-indigo-600 text-white p-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-arrow-repeat text-2xl mr-3"></i>
+                    <div class="text-left">
+                        <h3 class="font-semibold">Sync All Systems</h3>
+                        <p class="text-sm opacity-90">Synchronize data across all systems</p>
+                    </div>
+                </div>
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="block w-full bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-speedometer2 text-2xl mr-3"></i>
+                    <div class="text-left">
+                        <h3 class="font-semibold">System Overview</h3>
+                        <p class="text-sm opacity-90">View detailed system metrics</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('integration_page') }}" class="block w-full bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-share text-2xl mr-3"></i>
+                    <div class="text-left">
+                        <h3 class="font-semibold">Integration Logs</h3>
+                        <p class="text-sm opacity-90">Monitor integration activities</p>
+                    </div>
+                </div>
+            </a>
+            <a href="{{ url_for('reports_page') }}" class="block w-full bg-purple-600 text-white p-4 rounded-lg hover:bg-purple-700 transition-colors">
+                <div class="flex items-center">
+                    <i class="bi bi-graph-up text-2xl mr-3"></i>
+                    <div class="text-left">
+                        <h3 class="font-semibold">Generate Reports</h3>
+                        <p class="text-sm opacity-90">Cross-system analytics</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">System Health</h2>
+        <div class="space-y-4">
+            {% for key, system in systems.items() %}
+            <div class="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-{{ system.color }}-100 rounded-full flex items-center justify-center">
+                        <i class="bi {{ system.icon }} text-{{ system.color }}-600"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h4 class="font-semibold text-gray-800">{{ system.name.split()[0] }}</h4>
+                        <p class="text-sm text-gray-600">Port {{ system.port }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 rounded-full {% if system.status == 'online' %}bg-green-500{% else %}bg-red-500{% endif %}"></div>
+                    <span class="text-sm {% if system.status == 'online' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ system.status.title() }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+            <div class="text-center">
+                <h3 class="text-lg font-semibold text-gray-800">Overall Health Score</h3>
+                <div class="mt-2">
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-green-500 h-3 rounded-full" style="width: {{ (online_systems / total_systems * 100) }}%"></div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">{{ online_systems }}/{{ total_systems }} systems online</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Integration Logs -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">Recent Integration Activity</h2>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-check-circle text-green-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Hotel system synchronized successfully</p>
+                    <p class="text-xs text-gray-500">2 minutes ago</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-arrow-repeat text-blue-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Employee data sync initiated</p>
+                    <p class="text-xs text-gray-500">5 minutes ago</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-exclamation-triangle text-orange-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">CRM system connection timeout</p>
+                    <p class="text-xs text-gray-500">12 minutes ago</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="bi bi-check-circle text-green-600 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-900">Financial reports generated</p>
+                    <p class="text-xs text-gray-500">18 minutes ago</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6">
+            <a href="{{ url_for('integration_page') }}" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                View all activity →
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-6">Global Search</h2>
+    <div class="max-w-2xl mx-auto">
+        <div class="relative">
+            <input type="text" id="globalSearchInput" placeholder="Search across all systems..." 
+                   class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <div class="absolute left-4 top-1/2 transform -translate-y-1/2">
+                <i class="bi bi-search text-gray-400"></i>
+            </div>
+            <button onclick="performGlobalSearch()" 
+                    class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors">
+                Search
+            </button>
+        </div>
+        <div class="mt-4 text-sm text-gray-600">
+            <p>Search across customers, employees, inventory, events, and financial records</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkSystemHealth(systemKey) {
+    showNotification(`Checking ${systemKey} system health...`, 'info');
+    
+    fetch(`/api/systems/${systemKey}/status`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'online') {
+                showNotification(`${systemKey} system is healthy`, 'success');
+            } else {
+                showNotification(`${systemKey} system is not responding`, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification(`Error checking ${systemKey} system`, 'error');
+        });
+}
+
+function performGlobalSearch() {
+    const query = document.getElementById('globalSearchInput').value.trim();
+    if (query) {
+        window.location.href = `/cross_system_search?query=${encodeURIComponent(query)}`;
+    }
+}
+
+// Enable search on Enter key
+document.getElementById('globalSearchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        performGlobalSearch();
+    }
+});
+
+// Real-time system monitoring
+setInterval(function() {
+    fetch('/system_status')
+        .then(response => response.json())
+        .then(data => {
+            // Update system status indicators
+            Object.keys(data).forEach(systemKey => {
+                const statusIndicators = document.querySelectorAll(`[data-system="${systemKey}"] .status-indicator`);
+                statusIndicators.forEach(indicator => {
+                    if (data[systemKey].status === 'online') {
+                        indicator.className = 'w-3 h-3 rounded-full bg-green-500';
+                    } else {
+                        indicator.className = 'w-3 h-3 rounded-full bg-red-500';
+                    }
+                });
+            });
+        })
+        .catch(error => {
+            console.error('Error updating system status:', error);
+        });
+}, 30000); // Update every 30 seconds
+</script>
+{% endblock %}
